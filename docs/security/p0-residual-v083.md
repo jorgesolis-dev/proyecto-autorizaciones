@@ -29,3 +29,7 @@ El CI v0.8.4 conserva 0 high/critical y 42 avisos. Primer lote candidato: Nest 1
 ## Acción v0.8.6
 
 Candidato 49587593666 aprobado en instalación/build/tests/auditoría: 34 avisos (29 M, 5 B), 0 altas/críticas. Los ocho avisos API ya no aparecen y no hay IDs nuevos respecto del audit v0.8.3. Se promueve el lock exacto; E2E e integración con el lock nuevo aún pendientes. Los cinco avisos storage y los 29 tooling/migración siguen abiertos. Consultar [comparación de avisos](../evidence/v0.8.6/runtime-candidate-review.json).
+
+## Acción v0.8.7
+
+CI v0.8.6 confirmó 34 avisos (29 M, 5 B), cero altas/críticas. Se prepara candidato con `minio>stream-json` 3.6.0 y `minio>fast-xml-parser` 5.12.1; ambos cambios de major respecto del árbol del SDK. No se considera compatible por resolver npm o compilar. La auditoría exige ausencia de avisos de ambos paquetes y ausencia de nuevos IDs frente al informe auténtico v0.8.6. El workflow prueba ClamAV real, ACL, flujo HTTP de recepción/alta con SDK y restore. Si falla, conservar versiones vigentes y estudiar una versión compatible del SDK o adaptar el almacenamiento; no desactivar controles. El lockfile principal y los 34 avisos pendientes no cambian en v0.8.7.

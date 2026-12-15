@@ -29,3 +29,9 @@ Los fallos E2E v0.8.3 confirman configuración OTP incompleta y lectura de exist
 ### v0.8.6
 
 Promover exclusivamente el patch y lock auténticos del candidato 49587593666 (artefacto 16905030012), validado por build/tests/auditoría. No resolver de nuevo ni forzar los cambios mayores de storage. El CI principal debe confirmar integración y E2E con la nueva resolución antes de aprobar P0.
+
+### v0.8.7
+
+Ambos CI v0.8.5/v0.8.6 terminaron 13/14 E2E. Alta concurrente, terceros, crítico y restauración aprobados. La espera del encabezado institucional falla después de TOTP; el log no permite determinar la etapa del rechazo. En Keycloak 26.8.2, `basic` incorpora mappers para sub y auth_time; se añade al cliente que solo declaraba acr (referencia upstream: https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/protocol/oidc/OIDCLoginProtocolFactory.java#L566-L576). Preservar ACR 2, issuer/audience, firma, PKCE, nonce, expiración y revocación. Log por etapas fijas sin datos de autenticación; E2E exige callback 302 y segundo login fresco tras revocación. No considerar éxito hasta CI; cambiar realms existentes exclusivamente mediante administración autorizada.
+
+Storage: explorar major stream-json 3.6.0 y fast-xml-parser 5.12.1 solo en checkout de workflow aislado. Rechazar nuevos IDs o hallazgos residuales en ambos paquetes; probar SDK mediante flujos HTTP reales, no solo curl; verificar ACL, ClamAV y restore. El lock principal no cambia. No promover automáticamente. Sin P1.

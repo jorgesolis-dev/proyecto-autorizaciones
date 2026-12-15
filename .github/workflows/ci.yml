@@ -61,7 +61,7 @@ jobs:
       - name: Install exact resolved dependencies
         run: pnpm install --frozen-lockfile
       - name: Validate contract and compile
-        run: pnpm check:ci && node --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs
+        run: pnpm check:ci && node --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs scripts/check-storage-candidate.test.mjs
       - name: Dependency audit (high or critical)
         if: success() || failure()
         run: |

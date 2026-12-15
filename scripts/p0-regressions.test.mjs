@@ -23,3 +23,18 @@ test('real role test is wired into clean, upgrade and integration gates',()=>{
  assert.match(sql,/Affected patient required/);
  assert.match(sql,/ROLLBACK;/);
 });
+
+test('Keycloak client keeps basic claims and achieved ACR without bypassing MFA',()=>{
+ const realm=JSON.parse(read('infra/keycloak/nexo-realm.json'));
+ const client=realm.clients.find(c=>c.clientId==='nexo-bff');
+ assert.deepEqual(client.defaultClientScopes,['basic','acr']);
+ assert.equal(client.attributes['minimum.acr.value'],'2');
+ assert.equal(client.attributes['pkce.code.challenge.method'],'S256');
+ assert.equal(client.directAccessGrantsEnabled,false);
+ const flow=realm.authenticationFlows.find(f=>f.alias==='nexo-loa2');
+ assert.equal(flow.authenticationExecutions.find(e=>e.authenticator==='auth-otp-form').requirement,'REQUIRED');
+ const api=read('apps/api/src/identity.ts');
+ assert.match(api,/requiredClaims:\['exp','iat','sub','nonce','auth_time','acr'\]/);
+ assert.match(api,/if\(!mfaClaims\(/);
+ assert.match(api,/event:'identity.login_denied',stage,correlationId:cid/);
+});

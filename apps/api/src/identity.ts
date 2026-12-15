@@ -46,19 +46,19 @@ export class IdentityService {
  async complete(req:Request,res:Response){
   localHost(req);const browser=cookieValue(req.headers.cookie,FLOW),state=req.query.state,code=req.query.code;
   res.clearCookie(FLOW,opts); const cid=correlation(res);
-  const deny=async()=>{await this.db.client.$transaction(tx=>audit(tx,{action:'identity.login_denied',entityType:'session',correlationId:cid,outcome:'DENIED',reason:'AUTH'}));throw new UnauthorizedException();};
-  if(!browser||!validToken(state)||typeof code!=='string'||code.length<1||code.length>4096||req.query.error)return deny();
+  const deny=async(stage:'FLOW'|'STATE'|'TOKEN_HTTP'|'TOKEN_SHAPE'|'JWT'|'JWT_CLAIM'|'MFA_CLAIMS'|'ACTOR')=>{console.warn(JSON.stringify({event:'identity.login_denied',stage,correlationId:cid}));await this.db.client.$transaction(tx=>audit(tx,{action:'identity.login_denied',entityType:'session',correlationId:cid,outcome:'DENIED',reason:'AUTH'}));throw new UnauthorizedException();};
+  if(!browser||!validToken(state)||typeof code!=='string'||code.length<1||code.length>4096||req.query.error)return deny('FLOW');
   const consumed=await this.db.client.$executeRaw`DELETE FROM oidc_transactions WHERE state_hash=${hash(state)} AND browser_hash=${hash(browser)} AND expires_at>now()`;
-  if(consumed!==1)return deny();
+  if(consumed!==1)return deny('STATE');
   let sub:string,authTime:number;
   try{
    const resp=await fetch(backchannel+'/token',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',client_id:client,client_secret:getClientSecret(),redirect_uri:redirect,code,code_verifier:derived(secret(),'pkce',state,browser)})});
-   if(!resp.ok)return await deny();
-   const data=await resp.json() as {id_token?:unknown};if(typeof data.id_token!=='string'||data.id_token.length>32768)return await deny();
+   if(!resp.ok)return await deny('TOKEN_HTTP');
+   const data=await resp.json() as {id_token?:unknown};if(typeof data.id_token!=='string'||data.id_token.length>32768)return await deny('TOKEN_SHAPE');
    const {payload}=await jwtVerify(data.id_token,jwks,{issuer,audience:client,algorithms:['RS256'],requiredClaims:['exp','iat','sub','nonce','auth_time','acr'],maxTokenAge:'5m',clockTolerance:10});
-   if(!mfaClaims(payload,derived(secret(),'nonce',state,browser),client,Date.now()/1000))return await deny();
+   if(!mfaClaims(payload,derived(secret(),'nonce',state,browser),client,Date.now()/1000))return await deny('MFA_CLAIMS');
    sub=payload.sub as string;authTime=payload.auth_time as number;
-  }catch(e){if(e instanceof UnauthorizedException)throw e;return deny();}
+  }catch(e){if(e instanceof UnauthorizedException)throw e;const code=(e as {code?:unknown})?.code;return deny(code==='ERR_JWT_CLAIM_VALIDATION_FAILED'?'JWT_CLAIM':'JWT');}
   const raw=token(),old=cookieValue(req.headers.cookie,SESSION),now=new Date();
   const session=await snapshot(this.db.client,async tx=>{
    const u=(await tx.$queryRaw<UserRow[]>`SELECT id,display_name,active,authz_version FROM users WHERE issuer=${issuer} AND subject=${sub}`)[0];
@@ -68,7 +68,7 @@ export class IdentityService {
    await audit(tx,{actorId:u.id,action:'identity.login',entityType:'session',entityId:created.id,correlationId:cid,outcome:'OK'});
    await enqueue(tx,{kind:'identity.session.created',dedupeKey:'session:'+created.id,payload:{sessionId:created.id}});return created;
   });
-  if(!session)return deny();res.cookie(SESSION,raw,{...opts,maxAge:maxSession});res.redirect(302,'/');
+  if(!session)return deny('ACTOR');res.cookie(SESSION,raw,{...opts,maxAge:maxSession});res.redirect(302,'/');
  }
  // Revalidate database scope and version every request; no token claims used as role grants.
  async withSession<T>(req:Request,res:Response,action:(tx:Prisma.TransactionClient,a:Authenticated)=>Promise<T>,csrf=false):Promise<T>{

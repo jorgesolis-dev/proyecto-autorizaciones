@@ -131,6 +131,7 @@
         "minimum.acr.value": "2"
       },
       "defaultClientScopes": [
+        "basic",
         "acr"
       ]
     }

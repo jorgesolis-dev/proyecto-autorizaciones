@@ -47,3 +47,11 @@ P0 cerrado; P1 bloqueado. No datos reales.
 - Q03 In Progress: falta E2E definitivo, accesibilidad autenticada y manual, UAT y aceptación institucional.
 
 P0 cerrado; P1 y producción bloqueados.
+
+## v0.8.7
+
+- Q01 In Progress: 13/14 E2E en ambos CI v0.8.5/v0.8.6; alta concurrente, tercero y permisos SQL aprobados. Identidad falla tras TOTP. Agregar scope basic sin reducir ACR 2; diagnóstico sanitizado y reautenticación; confirmar por CI.
+- Q02 In Progress: auditoría v0.8.6 34 avisos, 0 altos/críticos; 5 storage prioritarios. Candidato aislado con overrides acotados, gate de audit y compatibilidad real, lock vigente intacto. Recuperación sintética BD/objetos aprobada; faltan recuperación coordinada, imágenes, aceptación residual e institucional.
+- Q03 In Progress: tres controles axe/reflow anónimos aprobados; completar identidad, accesibilidad autenticada y manual, UAT y aceptación.
+
+P0 cerrado; sin P1, sin producción.

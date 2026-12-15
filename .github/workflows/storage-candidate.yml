@@ -1,0 +1,68 @@
+name: P0 storage remediation candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/storage-candidate.yml']
+permissions:
+  contents: read
+jobs:
+  storage-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NEXO_P0_EPHEMERAL: 'yes'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - name: Resolve scoped candidate in isolated checkout
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const path='package.json', data=JSON.parse(fs.readFileSync(path,'utf8'));
+          data.pnpm.overrides['minio>stream-json']='3.6.0';
+          data.pnpm.overrides['minio>fast-xml-parser']='5.12.1';
+          fs.writeFileSync(path,JSON.stringify(data,null,2)+'\n');
+          JS
+          pnpm install --lockfile-only --no-frozen-lockfile
+          pnpm install --frozen-lockfile
+          git diff -- package.json pnpm-lock.yaml > storage-candidate.patch
+          test -s storage-candidate.patch
+      - name: Compile and test candidate
+        run: pnpm check:ci && node --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs scripts/check-storage-candidate.test.mjs
+      - name: Audit candidate and require removal of all five storage findings
+        run: |
+          status=0
+          pnpm audit --audit-level high --json > dependency-audit.json || status=$?
+          node scripts/check-storage-candidate.mjs dependency-audit.json "$status" docs/evidence/v0.8.6/runtime-candidate-review.json
+      - name: Build source-pinned MinIO and candidate app
+        run: |
+          bash scripts/p0-ci-env.sh
+          docker compose build --pull minio storage-init
+          docker compose up -d --build --wait --wait-timeout 600
+        id: stack
+      - name: Verify ACL and SDK end-to-end with isolated synthetic uploads
+        run: |
+          docker compose run --rm --no-deps --pull never -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/storage-gate.sh
+          docker compose run --rm --no-deps -e CHECK_REAL_CLAMAV=1 worker node --test apps/worker/tests/clam.integration.test.mjs
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test tests/e2e/receipt.spec.ts tests/e2e/intake.spec.ts
+      - name: Restore synthetic objects after SDK tests
+        if: always() && steps.stack.outcome == 'success'
+        run: docker compose run --rm --no-deps --pull never -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/restore-drill.sh
+      - name: Cleanup synthetic stack
+        if: always()
+        run: if [ -f .env ]; then docker compose down -v; fi
+      - name: Preserve genuine candidate artifacts for manual review only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-storage-runtime-candidate
+          path: |
+            storage-candidate.patch
+            pnpm-lock.yaml
+            dependency-audit.json
+          if-no-files-found: warn

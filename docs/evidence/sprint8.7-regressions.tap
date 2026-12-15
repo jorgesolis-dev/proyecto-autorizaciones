@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: complete reports without high or critical findings pass
+ok 1 - complete reports without high or critical findings pass
+  ---
+  duration_ms: 1.849063
+  type: 'test'
+  ...
+# Subtest: high and critical findings block even if the audit exit code is zero
+ok 2 - high and critical findings block even if the audit exit code is zero
+  ---
+  duration_ms: 0.390798
+  type: 'test'
+  ...
+# Subtest: command errors and empty failed reports block
+ok 3 - command errors and empty failed reports block
+  ---
+  duration_ms: 0.469724
+  type: 'test'
+  ...
+# Subtest: malformed, missing, inconsistent and muted reports block
+ok 4 - malformed, missing, inconsistent and muted reports block
+  ---
+  duration_ms: 0.288026
+  type: 'test'
+  ...
+# Subtest: all five storage findings removed and no new findings passes candidate audit
+ok 5 - all five storage findings removed and no new findings passes candidate audit
+  ---
+  duration_ms: 12.634575
+  type: 'test'
+  ...
+# Subtest: existing storage findings block candidate even below high severity
+ok 6 - existing storage findings block candidate even below high severity
+  ---
+  duration_ms: 0.305602
+  type: 'test'
+  ...
+# Subtest: new advisories or malformed baseline block candidate
+ok 7 - new advisories or malformed baseline block candidate
+  ---
+  duration_ms: 50.167848
+  type: 'test'
+  ...
+# Subtest: synthetic realm explicitly configures the algorithm used by the enrollment test
+ok 8 - synthetic realm explicitly configures the algorithm used by the enrollment test
+  ---
+  duration_ms: 0.948502
+  type: 'test'
+  ...
+# Subtest: affected patient existence grant is column scoped and ciphertext is denied
+ok 9 - affected patient existence grant is column scoped and ciphertext is denied
+  ---
+  duration_ms: 0.746864
+  type: 'test'
+  ...
+# Subtest: real role test is wired into clean, upgrade and integration gates
+ok 10 - real role test is wired into clean, upgrade and integration gates
+  ---
+  duration_ms: 1.659373
+  type: 'test'
+  ...
+# Subtest: Keycloak client keeps basic claims and achieved ACR without bypassing MFA
+ok 11 - Keycloak client keeps basic claims and achieved ACR without bypassing MFA
+  ---
+  duration_ms: 0.911988
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141.218697
