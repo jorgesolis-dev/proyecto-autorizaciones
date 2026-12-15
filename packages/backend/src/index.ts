@@ -20,3 +20,6 @@ export class CatalogService {
     return {sites,services,categories,privacyNoticeVersion:'DEMO-NO-REAL-DATA',privacyNoticeUrl:'/privacidad',urgentNotice:'No es un canal de urgencias. Si necesitás atención inmediata, recurrí al servicio de emergencias correspondiente.',maxAttachments:5,maxAttachmentBytes:10*1024*1024};
   }
 }
+export * from './security-core.js';
+export * from './audit.js';
+export * from './complaint-policy.js';

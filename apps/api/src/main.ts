@@ -15,7 +15,7 @@ async function bootstrap(){
   app.enableShutdownHooks();
   app.use((req:Request,res:Response,next:NextFunction)=>{
     res.setHeader('X-Correlation-Id',randomUUID());res.setHeader('Cache-Control','no-store');
-    // All current endpoints are read-only. Reject cross-origin state changes even on unknown paths.
+    // Reject cross-origin commands; authenticated commands additionally verify session-bound CSRF.
     if(!['GET','HEAD','OPTIONS'].includes(req.method)){
       const allowed=(process.env.ALLOWED_ORIGINS??'').split(',').map(x=>x.trim()).filter(Boolean);
       if(!req.headers.origin || !allowed.includes(req.headers.origin)){

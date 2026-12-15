@@ -7,4 +7,5 @@ psql "$ADMIN_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/ops/local-
 pnpm db:migrate
 psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/ops/catalogs.sql
 psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/seed/local.sql
+psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/seed/identity-local.sql
 psql "$ADMIN_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/ops/local-grants.sql

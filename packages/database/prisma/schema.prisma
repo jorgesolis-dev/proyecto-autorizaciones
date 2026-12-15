@@ -997,6 +997,7 @@ model NotificationAttempt {
   errorCode String? @map("error_code")
   createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
   @@index([jobId, attempt], map: "notification_attempts_ix_1")
+  @@unique([jobId, attempt], map: "notification_attempts_once")
   relJob1 Job @relation("NotificationAttempt_1", fields: [jobId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "notification_attempts_fk_1")
   @@map("notification_attempts")
 }
@@ -1041,4 +1042,13 @@ model IdempotencyKey {
   resultId String? @db.Uuid @map("result_id")
   resultVersion Int? @map("result_version")
   @@map("idempotency_keys")
+}
+
+/// A01: transacción OIDC temporal de un solo uso
+model OidcTransaction {
+  stateHash Bytes @id @map("state_hash")
+  browserHash Bytes @map("browser_hash")
+  expiresAt DateTime @db.Timestamptz(6) @map("expires_at")
+  @@index([expiresAt], map: "oidc_transactions_expiry")
+  @@map("oidc_transactions")
 }

@@ -8,5 +8,5 @@ export function requireDatabaseUrl(raw: string | undefined): string {
   return raw;
 }
 export function assertDevelopmentOnly(environment: string | undefined): void {
-  if (!['local','test'].includes(environment ?? '')) throw new Error('Sprint 1 is restricted to NEXO_ENV=local or test');
+  if (!['local','test'].includes(environment ?? '')) throw new Error('Sprint 2 is restricted to NEXO_ENV=local or test');
 }

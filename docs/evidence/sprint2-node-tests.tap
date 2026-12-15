@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: query predicate denies missing capability and inactive actors
+ok 1 - query predicate denies missing capability and inactive actors
+  ---
+  duration_ms: 2.278211
+  type: 'test'
+  ...
+# Subtest: query prefilter contains scope, active classification and risk exclusions
+ok 2 - query prefilter contains scope, active classification and risk exclusions
+  ---
+  duration_ms: 0.433902
+  type: 'test'
+  ...
+# Subtest: area-only predicate restricts active assignment; specialist grant is per site
+ok 3 - area-only predicate restricts active assignment; specialist grant is per site
+  ---
+  duration_ms: 2.260936
+  type: 'test'
+  ...
+# Subtest: tokens are opaque, random and fixed length
+ok 4 - tokens are opaque, random and fixed length
+  ---
+  duration_ms: 3.377413
+  type: 'test'
+  ...
+# Subtest: state-bound, domain-separated PKCE nonce and CSRF
+ok 5 - state-bound, domain-separated PKCE nonce and CSRF
+  ---
+  duration_ms: 0.592962
+  type: 'test'
+  ...
+# Subtest: cookie rejects duplicate malformed and missing tokens
+ok 6 - cookie rejects duplicate malformed and missing tokens
+  ---
+  duration_ms: 0.233949
+  type: 'test'
+  ...
+# Subtest: MFA evidence nonce ACR freshness and azp fail closed
+ok 7 - MFA evidence nonce ACR freshness and azp fail closed
+  ---
+  duration_ms: 0.188326
+  type: 'test'
+  ...
+# Subtest: session expiry idle revocation MFA and authz version
+ok 8 - session expiry idle revocation MFA and authz version
+  ---
+  duration_ms: 0.145044
+  type: 'test'
+  ...
+# Subtest: site scope and permission are both required
+ok 9 - site scope and permission are both required
+  ---
+  duration_ms: 0.25296
+  type: 'test'
+  ...
+# Subtest: area scope cannot inherit site-wide capabilities from admin role
+ok 10 - area scope cannot inherit site-wide capabilities from admin role
+  ---
+  duration_ms: 0.130379
+  type: 'test'
+  ...
+# Subtest: auditor cannot write even with incorrectly assigned command permission
+ok 11 - auditor cannot write even with incorrectly assigned command permission
+  ---
+  duration_ms: 1.180211
+  type: 'test'
+  ...
+# Subtest: sensitive and specialized scopes must match the same site
+ok 12 - sensitive and specialized scopes must match the same site
+  ---
+  duration_ms: 0.409562
+  type: 'test'
+  ...
+# Subtest: approval separation of duties
+ok 13 - approval separation of duties
+  ---
+  duration_ms: 0.616765
+  type: 'test'
+  ...
+# Subtest: retry backoff is bounded
+ok 14 - retry backoff is bounded
+  ---
+  duration_ms: 0.22747
+  type: 'test'
+  ...
+# Subtest: port defaults and valid bounds
+ok 15 - port defaults and valid bounds
+  ---
+  duration_ms: 0.753624
+  type: 'test'
+  ...
+# Subtest: invalid ports fail closed
+ok 16 - invalid ports fail closed
+  ---
+  duration_ms: 0.367158
+  type: 'test'
+  ...
+# Subtest: database URL protocol
+ok 17 - database URL protocol
+  ---
+  duration_ms: 0.396597
+  type: 'test'
+  ...
+# Subtest: only local and test are allowed
+ok 18 - only local and test are allowed
+  ---
+  duration_ms: 0.390481
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108.674194

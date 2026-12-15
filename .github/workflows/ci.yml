@@ -1,4 +1,4 @@
-name: Foundations CI
+name: Sprint 2 CI
 on:
   pull_request:
   push:
@@ -35,12 +35,17 @@ jobs:
       - name: Install dependencies
         run: if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install --no-frozen-lockfile; fi
       - name: Start isolated local stack
-        run: cp .env.example .env && docker compose up -d --build --wait --wait-timeout 300
+        run: cp .env.example .env && sed -i "s/^OIDC_SESSION_KEY=.*/OIDC_SESSION_KEY=$(openssl rand -hex 32)/" .env && docker compose up -d --build --wait --wait-timeout 300
       - name: Database invariants and permissions
         run: |
-          docker compose run --rm --no-deps migrate bash -c 'python3 scripts/check_sources.py && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/smoke.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/foundations.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/registration-consumption.sql && node --test packages/database/tests/idempotency.test.mjs'
+          docker compose run --rm --no-deps migrate bash -c 'python3 scripts/check_sources.py && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/smoke.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/foundations.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/registration-consumption.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/security.sql && node --test packages/database/tests/idempotency.test.mjs'
           docker compose run --rm --no-deps migrate bash scripts/bootstrap-db.sh
           docker compose run --rm --no-deps migrate bash -c 'psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/foundations.sql'
+      - name: Worker integration (isolated queue)
+        run: |
+          docker compose stop worker
+          docker compose run --rm --no-deps -e TEST_API_DATABASE_URL=postgresql://nexo_api:local_api_change_me@postgres:5432/nexo worker node --test apps/worker/tests/jobs.integration.test.mjs
+          docker compose start worker
       - name: Browser tests
         run: pnpm exec playwright install --with-deps chromium && pnpm test:e2e
       - name: Logs on failure
