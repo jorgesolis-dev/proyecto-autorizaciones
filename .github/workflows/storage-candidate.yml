@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/storage-candidate.yml']
+    paths: ['.github/workflows/storage-candidate.yml', 'scripts/candidates/**']
 permissions:
   contents: read
 jobs:
@@ -18,21 +18,27 @@ jobs:
         with:
           node-version-file: .nvmrc
       - uses: pnpm/action-setup@v4
-      - name: Resolve scoped candidate in isolated checkout
+      - name: Resolve alternative S3 SDK in isolated checkout
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
-          const path='package.json', data=JSON.parse(fs.readFileSync(path,'utf8'));
-          data.pnpm.overrides['minio>stream-json']='3.7.0';
-          data.pnpm.overrides['minio>fast-xml-parser']='5.12.1';
+          const path='packages/backend/package.json', data=JSON.parse(fs.readFileSync(path,'utf8'));
+          if(data.dependencies.minio!=='8.0.5')throw Error('Review changed baseline');
+          delete data.dependencies.minio;
           fs.writeFileSync(path,JSON.stringify(data,null,2)+'\n');
           JS
-          pnpm install --lockfile-only --no-frozen-lockfile
+          cp scripts/candidates/receipt-storage.s3.ts.txt packages/backend/src/receipt-storage.ts
+          version=$(pnpm view @aws-sdk/client-s3 version --registry=https://registry.npmjs.org/)
+          [[ "$version" =~ ^3\.[0-9]+\.[0-9]+$ ]]
+          pnpm --filter @nexo/backend add "@aws-sdk/client-s3@$version" --save-exact --lockfile-only --registry=https://registry.npmjs.org/
           pnpm install --frozen-lockfile
-          git diff -- package.json pnpm-lock.yaml > storage-candidate.patch
+          git diff -- packages/backend/package.json packages/backend/src/receipt-storage.ts pnpm-lock.yaml > storage-candidate.patch
           test -s storage-candidate.patch
+          printf '%s\n' "$version" > storage-candidate-version.txt
       - name: Compile and test candidate
         run: pnpm check:ci && node --experimental-strip-types --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs scripts/check-storage-candidate.test.mjs scripts/transaction-retry.test.mjs
+      - name: Check real compiled SDK module import before starting containers
+        run: pnpm --filter @nexo/backend exec node --input-type=module -e 'const {ReceiptStorage}=await import("./dist/receipt-storage.js"); if(typeof ReceiptStorage!=="function")throw Error("Storage adapter export missing");'
       - name: Audit candidate and require removal of all five storage findings
         run: |
           status=0
@@ -49,10 +55,13 @@ jobs:
           docker compose run --rm --no-deps --pull never -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/storage-gate.sh
           docker compose run --rm --no-deps -e CHECK_REAL_CLAMAV=1 worker node --test apps/worker/tests/clam.integration.test.mjs
           pnpm exec playwright install --with-deps chromium
-          pnpm exec playwright test tests/e2e/receipt.spec.ts tests/e2e/intake.spec.ts
+          pnpm test:e2e
       - name: Restore synthetic objects after SDK tests
         if: always() && steps.stack.outcome == 'success'
         run: docker compose run --rm --no-deps --pull never -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/restore-drill.sh
+      - name: Diagnose synthetic stack failure before cleanup
+        if: failure()
+        run: if [ -f .env ]; then docker compose ps -a; docker compose logs --no-color --tail=80 api worker; fi
       - name: Cleanup synthetic stack
         if: always()
         run: if [ -f .env ]; then docker compose down -v; fi
@@ -63,6 +72,7 @@ jobs:
           name: p0-storage-runtime-candidate
           path: |
             storage-candidate.patch
+            storage-candidate-version.txt
             pnpm-lock.yaml
             dependency-audit.json
           if-no-files-found: warn

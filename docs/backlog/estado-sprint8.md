@@ -63,3 +63,11 @@ P0 cerrado; sin P1, sin producción.
 - Q03 In Progress: 3 controles axe/reflow anónimos aprobados; accesibilidad autenticada/manual y UAT pendientes.
 
 P0 cerrado; P1 y producción bloqueados.
+
+## v0.8.9
+
+- Q01 In Progress: CI v0.8.8 6/6 jobs y 14/14 E2E, incluidas concurrencia HTTP/PostgreSQL, revocación y reautenticación TOTP. Falta cobertura integral de flujos especializados y aceptación; repetir gates tras cambios.
+- Q02 In Progress: API candidato no cambia lock; storage candidato audit 29 sin nuevos avisos pero API exited (1), compatibilidad no probada. Lock vigente 34 avisos (0 high/critical). Alternativa S3 aislada con import smoke, audit, E2E, ACL, ClamAV, restore y logs de fallo; no promover sin todos los gates. Pendientes imágenes, remediación/aceptación residual, recuperación coordinada, PITR y RPO/RTO.
+- Q03 In Progress: 3 controles axe/reflow anónimos aprobados; añadir control autenticado de pantalla inicial en E2E, falta CI, revisión manual y UAT.
+
+P0 cerrado; P1 y producción bloqueados. Solo datos sintéticos.

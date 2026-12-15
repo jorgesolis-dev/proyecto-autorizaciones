@@ -1,6 +1,6 @@
 # Nexo Salud — Sprint 8 / Gate P0
 
-**v0.8.8-local**. Base GitHub `main` en `e0ae1fd3382af70430f185c2416a96a4205df88d` (v0.8.7). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+**v0.8.9-local**. Base GitHub `main` en `2ba9a81d2ab889106b12e5aae1c7964e5064c6c3` (v0.8.8). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
@@ -118,3 +118,7 @@ Se mantiene el lock vigente de v0.8.6, con 34 avisos (0 altos/críticos, 29 mode
 CI v0.8.7: 13/14 E2E; callback inicial OIDC, sesión segura y lectura autorizada alcanzados, pero revisión concurrente devolvió 200/500 (conflicto de serialización). Reautenticación TOTP no alcanzada. Se reconocen SQLSTATE de rollback y errores estructurados del adaptador Prisma; se reinicia la transacción completa RepeatableRead, máximo tres intentos. Si se agota el retry se retorna 503, sin detalles internos. Carga interna de adjuntos no se repite automáticamente tras iniciar la acción. Regresión real PostgreSQL preparada en ambas rutas DB. No se relajan MFA, autorización ni idempotencia.
 
 Candidato storage 49593121507 rechazado: 30 avisos, nuevo GHSA-jj87-hc4r-jwfw (stream-json 3.6.0); no hubo compatibilidad real. Nuevo candidato aislado con stream-json 3.7.0 y fast-xml-parser 5.12.1, mismo gate sin nuevos avisos y pruebas reales. Lock principal intacto, 34 avisos (0 altos/críticos). P0 cerrado; P1 y producción bloqueados.
+
+## Estabilización v0.8.9
+
+CI v0.8.8 49598702438: 6/6 jobs y 14/14 E2E aprobados, incluida segunda autenticación TOTP, revocación y revisión concurrente; regresión PostgreSQL real y restore de 49 tablas aprobados en ambas rutas. Es evidencia técnica, no aceptación institucional. Candidato API 49598702106 sin diff y con lock idéntico, 34 avisos residuales. Candidato storage 49598702038 aprobó auditoría (29 avisos, ninguno nuevo), pero API terminó con código 1 antes de ejecutar pruebas reales: no promover. Se prepara un candidato aislado alternativo con SDK S3 oficial, endpoint privado y credenciales locales explícitos, límite de bytes y checksum SHA-256 en carga; resuelve una versión exacta en CI, prueba importación real, auditoría, 14 E2E, ACL, ClamAV y restore; captura diagnóstico de arranque antes de limpiar. No usa AWS remoto ni cambia el adaptador/lock principal. Agregar axe/reflow de pantalla institucional autenticada al escenario existente. Gate P0 cerrado: quedan compatibilidad storage, riesgo residual, accesibilidad completa, recuperación coordinada y aceptación institucional. No P1 ni producción.
