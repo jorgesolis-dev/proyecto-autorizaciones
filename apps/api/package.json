@@ -1,6 +1,6 @@
 {
   "name": "@nexo/api",
-  "version": "0.8.5",
+  "version": "0.8.6",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,9 +13,9 @@
     "@nexo/backend": "workspace:*",
     "@nexo/config": "workspace:*",
     "@nexo/contracts": "workspace:*",
-    "@nestjs/common": "11.1.6",
-    "@nestjs/core": "11.1.6",
-    "@nestjs/platform-express": "11.1.6",
+    "@nestjs/common": "11.1.18",
+    "@nestjs/core": "11.1.18",
+    "@nestjs/platform-express": "11.1.18",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
     "class-validator": "0.14.2",

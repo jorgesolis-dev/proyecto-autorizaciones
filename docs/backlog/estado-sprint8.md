@@ -39,3 +39,11 @@ Gate P0 cerrado. P1 y producción bloqueados.
 - Q03 In Progress: 3 controles axe/reflow anónimos aprobaron en v0.8.3; falta accesibilidad autenticada/manual y UAT normal/crítico.
 
 P0 cerrado; P1 bloqueado. No datos reales.
+
+## v0.8.6
+
+- Q01 In Progress: SQL nexo_api y restauración aprobados en v0.8.5; E2E pendiente en la consulta. Repetir CI con lock candidato promovido.
+- Q02 In Progress: 8 avisos runtime API eliminados en auditoría del candidato; 34 restantes (5 storage, 29 tooling/migración); evaluar compatibilidad storage, imágenes y recuperación coordinada.
+- Q03 In Progress: falta E2E definitivo, accesibilidad autenticada y manual, UAT y aceptación institucional.
+
+P0 cerrado; P1 y producción bloqueados.

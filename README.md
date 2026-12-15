@@ -1,6 +1,6 @@
 # Nexo Salud — Sprint 8 / Gate P0
 
-**v0.8.5-local**. Base GitHub `main` en `0118b4f7e9bc492c9c72f8aca523260a434f56d6` (v0.8.4). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+**v0.8.6-local**. Base GitHub `main` en `75662dbaee8a2d8f954aa2e8e236acaafd57ae9c` (v0.8.5). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
@@ -102,3 +102,7 @@ CI v0.8.3 (49583121807): resolve, quality, storage y ambos jobs de BD aprobados;
 CI v0.8.3: 11/14 E2E aprobadas; tres fallos confirmados (algoritmo TOTP ausente y permisos de `affected_patients`). CI v0.8.4 aprobó restauración de 49 tablas y ACL en ambos escenarios; integración aún sin conclusión al revisar. Configuración explícita TOTP HmacSHA1, 6 dígitos, 30 s, ventana 1; mantiene MFA. El import de Keycloak solo aplica a un realm nuevo: para un realm sintético existente, un administrador autorizado debe configurar esa misma política desde la consola administrativa, sin borrar volúmenes ni reinicializar TOTP. Reejecutar bootstrap para aplicar el permiso limitado a `affected_patients.complaint_id`; nunca otorgar lectura de cifrados. La prueba SQL usa el rol real de API bajo transacción y rollback. CI valida todo nuevamente.
 
 Runtime: workflow separado `runtime-candidate.yml` prepara versiones candidatas de Nest, file-type e ip-address, resuelve lock auténtico y ejecuta build/tests/audit. No promociona dependencias automáticamente; el lock principal permanece intacto. Storage (stream-json/fast-xml-parser) requiere análisis de compatibilidad del SDK por cambios mayores. Ver [triage](docs/security/p0-residual-v083.md). No P1, ni producción, ni datos reales.
+
+### Estabilización v0.8.6
+
+CI v0.8.5: calidad, storage y ambas rutas SQL aprobadas; integración pendiente en la consulta. Candidato runtime 49587593666: build/tests/auditoría aprobados; se promueve el lock auténtico y el diff verificado (Nest 11.1.18, file-type 21.3.2, ip-address 10.7.4 y transitivas resueltas). 34 avisos residuales, 0 high/critical; repetir P0 completo. No se modifican flujos ni migraciones. Gate cerrado, sin P1. Ver [validación](docs/VALIDACION.md).

@@ -25,3 +25,7 @@ M: moderado; B: bajo. Total 42. Los grupos CLI/build no implican que sus paquete
 ## Acción v0.8.5
 
 El CI v0.8.4 conserva 0 high/critical y 42 avisos. Primer lote candidato: Nest 11.1.18 de forma coherente, file-type 21.3.2 limitado al padre Nest e ip-address 10.7.4 limitado a express-rate-limit (8 avisos de runtime API). `runtime-candidate.yml` genera lock real, compila, prueba y audita en checkout aislado; el resultado no modifica main automáticamente ni supone que los avisos se hayan eliminado. Verificar versiones/resolución y revisar diff de lock antes de promoción, luego ejecutar CI P0 completo. Segundo lote: los 5 avisos de almacenamiento requieren evaluar compatibilidad MinIO con stream-json 3.x y fast-xml-parser 5.x; no forzar cambios de major sobre el SDK sin pruebas. No hay excepción institucional aprobada.
+
+## Acción v0.8.6
+
+Candidato 49587593666 aprobado en instalación/build/tests/auditoría: 34 avisos (29 M, 5 B), 0 altas/críticas. Los ocho avisos API ya no aparecen y no hay IDs nuevos respecto del audit v0.8.3. Se promueve el lock exacto; E2E e integración con el lock nuevo aún pendientes. Los cinco avisos storage y los 29 tooling/migración siguen abiertos. Consultar [comparación de avisos](../evidence/v0.8.6/runtime-candidate-review.json).

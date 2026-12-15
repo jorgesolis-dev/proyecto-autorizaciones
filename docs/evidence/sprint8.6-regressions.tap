@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: complete reports without high or critical findings pass
+ok 1 - complete reports without high or critical findings pass
+  ---
+  duration_ms: 1.814931
+  type: 'test'
+  ...
+# Subtest: high and critical findings block even if the audit exit code is zero
+ok 2 - high and critical findings block even if the audit exit code is zero
+  ---
+  duration_ms: 0.29816
+  type: 'test'
+  ...
+# Subtest: command errors and empty failed reports block
+ok 3 - command errors and empty failed reports block
+  ---
+  duration_ms: 0.453029
+  type: 'test'
+  ...
+# Subtest: malformed, missing, inconsistent and muted reports block
+ok 4 - malformed, missing, inconsistent and muted reports block
+  ---
+  duration_ms: 0.429394
+  type: 'test'
+  ...
+# Subtest: synthetic realm explicitly configures the algorithm used by the enrollment test
+ok 5 - synthetic realm explicitly configures the algorithm used by the enrollment test
+  ---
+  duration_ms: 1.319258
+  type: 'test'
+  ...
+# Subtest: affected patient existence grant is column scoped and ciphertext is denied
+ok 6 - affected patient existence grant is column scoped and ciphertext is denied
+  ---
+  duration_ms: 0.552587
+  type: 'test'
+  ...
+# Subtest: real role test is wired into clean, upgrade and integration gates
+ok 7 - real role test is wired into clean, upgrade and integration gates
+  ---
+  duration_ms: 1.815803
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78.432516

@@ -1,7 +1,7 @@
 {
   "name": "nexo-salud",
   "private": true,
-  "version": "0.8.5",
+  "version": "0.8.6",
   "packageManager": "pnpm@10.18.3",
   "engines": {
     "node": ">=22.12 <23",
@@ -46,7 +46,8 @@
       "query-string>decode-uri-component": "0.5.1",
       "@nestjs/core>path-to-regexp": "8.4.0",
       "@nestjs/platform-express>path-to-regexp": "8.4.0",
-      "express-rate-limit>ip-address": "10.3.1"
+      "express-rate-limit>ip-address": "10.7.4",
+      "@nestjs/common>file-type": "21.3.2"
     }
   }
 }

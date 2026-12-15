@@ -1,0 +1,361 @@
+{
+  "base": "75662dbaee8a2d8f954aa2e8e236acaafd57ae9c",
+  "run": 49587593666,
+  "job": 152695725197,
+  "artifact": 16905030012,
+  "artifact_sha256": "3c78d8460def501be437e7c4d71db7a25bcafea93a71d48a49ecb6d56106cf58",
+  "lock_sha256": "0803d3d3097222cbddef059bee43ca392f22eaf8f9cf92591da4ea7a67261843",
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 5,
+      "moderate": 29,
+      "high": 0,
+      "critical": 0
+    },
+    "dependencies": 702,
+    "devDependencies": 0,
+    "optionalDependencies": 0,
+    "totalDependencies": 702
+  },
+  "resolved_advisories": [
+    {
+      "id": "1114301",
+      "package": "file-type",
+      "severity": "moderate",
+      "vulnerable": ">=13.0.0 <21.3.1",
+      "patched": ">=21.3.1",
+      "advisory": "GHSA-5v7r-6r5c-r473"
+    },
+    {
+      "id": "1114726",
+      "package": "file-type",
+      "severity": "moderate",
+      "vulnerable": ">=20.0.0 <=21.3.1",
+      "patched": ">=21.3.2",
+      "advisory": "GHSA-j47w-4g3g-c36v"
+    },
+    {
+      "id": "1117063",
+      "package": "@nestjs/core",
+      "severity": "moderate",
+      "vulnerable": "<=11.1.17",
+      "patched": ">=11.1.18",
+      "advisory": "GHSA-36xv-jgw5-4q75"
+    },
+    {
+      "id": "1239948",
+      "package": "ip-address",
+      "severity": "moderate",
+      "vulnerable": "<=10.5.0",
+      "patched": ">=10.5.1",
+      "advisory": "GHSA-rpw4-54j3-4h4q"
+    },
+    {
+      "id": "1239949",
+      "package": "ip-address",
+      "severity": "moderate",
+      "vulnerable": ">=10.2.0 <=10.5.0",
+      "patched": ">=10.5.1",
+      "advisory": "GHSA-2vr4-cq9g-pvrc"
+    },
+    {
+      "id": "1240097",
+      "package": "ip-address",
+      "severity": "moderate",
+      "vulnerable": "<=10.7.0",
+      "patched": ">=10.7.1",
+      "advisory": "GHSA-j6r3-76f7-8jcv"
+    },
+    {
+      "id": "1240098",
+      "package": "ip-address",
+      "severity": "moderate",
+      "vulnerable": "<=10.7.0",
+      "patched": ">=10.7.1",
+      "advisory": "GHSA-h3mg-xc3c-68pw"
+    },
+    {
+      "id": "1242883",
+      "package": "ip-address",
+      "severity": "moderate",
+      "vulnerable": "<=10.7.3",
+      "patched": ">=10.7.4",
+      "advisory": "GHSA-rxp7-6hxx-x8q5"
+    }
+  ],
+  "remaining_advisories": [
+    {
+      "id": "1116281",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "vulnerable": "<1.19.13",
+      "patched": ">=1.19.13",
+      "advisory": "GHSA-92pp-h63x-v22m"
+    },
+    {
+      "id": "1119389",
+      "package": "turbo",
+      "severity": "low",
+      "vulnerable": ">=1.1.0 <2.9.14",
+      "patched": ">=2.9.14",
+      "advisory": "GHSA-3qcw-2rhx-2726"
+    },
+    {
+      "id": "1121861",
+      "package": "turbo",
+      "severity": "moderate",
+      "vulnerable": "<=2.9.13",
+      "patched": ">=2.9.14",
+      "advisory": "GHSA-hcf7-66rw-9f5r"
+    },
+    {
+      "id": "1123528",
+      "package": "@babel/core",
+      "severity": "low",
+      "vulnerable": "<=7.29.0",
+      "patched": ">=7.29.6",
+      "advisory": "GHSA-4x5r-pxfx-6jf8"
+    },
+    {
+      "id": "1124005",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": ">=4.3.3 <4.12.27",
+      "patched": ">=4.12.27",
+      "advisory": "GHSA-xgm2-5f3f-mvvc"
+    },
+    {
+      "id": "1124009",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": ">=4.11.8 <4.12.27",
+      "patched": ">=4.12.27",
+      "advisory": "GHSA-hvrm-45r6-mjfj"
+    },
+    {
+      "id": "1124010",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": ">=4.0.0 <4.12.27",
+      "patched": ">=4.12.27",
+      "advisory": "GHSA-w62v-xxxg-mg59"
+    },
+    {
+      "id": "1124298",
+      "package": "valibot",
+      "severity": "moderate",
+      "vulnerable": "<=1.4.1",
+      "patched": ">=1.4.2",
+      "advisory": "GHSA-5qjj-4xww-7phc"
+    },
+    {
+      "id": "1130733",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": "<4.12.34",
+      "patched": ">=4.12.34",
+      "advisory": "GHSA-8j4g-w8fx-2239"
+    },
+    {
+      "id": "1138771",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": ">=3.8.0 <4.12.34",
+      "patched": ">=4.12.34",
+      "advisory": "GHSA-f23p-vx2j-j53r"
+    },
+    {
+      "id": "1138772",
+      "package": "hono",
+      "severity": "low",
+      "vulnerable": ">=4.7.0 <4.12.34",
+      "patched": ">=4.12.34",
+      "advisory": "GHSA-79qm-7rj5-m7r9"
+    },
+    {
+      "id": "1138773",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": ">=4.12.0 <4.12.34",
+      "patched": ">=4.12.34",
+      "advisory": "GHSA-54fx-42gc-7vw4"
+    },
+    {
+      "id": "1139322",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "vulnerable": "<1.19.15",
+      "patched": ">=1.19.15",
+      "advisory": "GHSA-frvp-7c67-39w9"
+    },
+    {
+      "id": "1158532",
+      "package": "mysql2",
+      "severity": "moderate",
+      "vulnerable": "<=3.23.0",
+      "patched": ">=3.23.1",
+      "advisory": "GHSA-rgwj-5xj2-c3m3"
+    },
+    {
+      "id": "1164823",
+      "package": "stream-json",
+      "severity": "moderate",
+      "vulnerable": "<=3.4.0",
+      "patched": ">=3.5.0",
+      "advisory": "GHSA-528h-pc64-c93x"
+    },
+    {
+      "id": "1193729",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": "<4.13.5",
+      "patched": ">=4.13.5",
+      "advisory": "GHSA-gqvv-2mrq-wpjv"
+    },
+    {
+      "id": "1193730",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": "<4.13.5",
+      "patched": ">=4.13.5",
+      "advisory": "GHSA-g6gw-c38x-mqfc"
+    },
+    {
+      "id": "1193731",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": "<4.13.5",
+      "patched": ">=4.13.5",
+      "advisory": "GHSA-crvj-82cr-hjcx"
+    },
+    {
+      "id": "1240640",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": "<4.13.7",
+      "patched": ">=4.13.7",
+      "advisory": "GHSA-hxh3-vqpv-xpqv"
+    },
+    {
+      "id": "1241262",
+      "package": "stream-json",
+      "severity": "moderate",
+      "vulnerable": "<=3.5.0",
+      "patched": ">=3.6.0",
+      "advisory": "GHSA-hqr4-qq8f-hg3x"
+    },
+    {
+      "id": "1241263",
+      "package": "stream-json",
+      "severity": "moderate",
+      "vulnerable": "<3.6.0",
+      "patched": ">=3.6.0",
+      "advisory": "GHSA-mjw6-4jj6-33hc"
+    },
+    {
+      "id": "1242595",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": ">=4.12.4 <4.13.11",
+      "patched": ">=4.13.11",
+      "advisory": "GHSA-5r4p-p66f-jhc7"
+    },
+    {
+      "id": "1243661",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "vulnerable": ">=1.19.10 <2.1.3",
+      "patched": ">=2.1.3",
+      "advisory": "GHSA-rmxm-3fg6-px4f"
+    },
+    {
+      "id": "1244623",
+      "package": "minimatch",
+      "severity": "moderate",
+      "vulnerable": ">=7.0.0 <11.0.1",
+      "patched": ">=11.0.1",
+      "advisory": "GHSA-g3hv-75wg-m249"
+    },
+    {
+      "id": "1246029",
+      "package": "fast-xml-parser",
+      "severity": "low",
+      "vulnerable": "<=5.11.2",
+      "patched": ">=5.12.0",
+      "advisory": "GHSA-474x-hrwr-fgx4"
+    },
+    {
+      "id": "1246357",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "vulnerable": "<1.19.18",
+      "patched": ">=1.19.18",
+      "advisory": "GHSA-jpvv-r467-5p4w"
+    },
+    {
+      "id": "1246368",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": "<4.13.16",
+      "patched": ">=4.13.16",
+      "advisory": "GHSA-4m76-xfj5-7975"
+    },
+    {
+      "id": "1246369",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": ">=4.1.4 <=4.13.15",
+      "patched": ">=4.13.16",
+      "advisory": "GHSA-h7mg-cq63-vhpq"
+    },
+    {
+      "id": "1246373",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": "<4.13.16",
+      "patched": ">=4.13.16",
+      "advisory": "GHSA-46wx-v44x-9hh2"
+    },
+    {
+      "id": "1246374",
+      "package": "hono",
+      "severity": "moderate",
+      "vulnerable": ">=4.5.1 <=4.13.15",
+      "patched": ">=4.13.16",
+      "advisory": "GHSA-4h7h-rv7c-7m2v"
+    },
+    {
+      "id": "1250776",
+      "package": "hono",
+      "severity": "low",
+      "vulnerable": ">=3.12.0 <=4.13.15",
+      "patched": ">=4.13.16",
+      "advisory": "GHSA-3gg2-335m-rxc6"
+    },
+    {
+      "id": "1251034",
+      "package": "minimatch",
+      "severity": "moderate",
+      "vulnerable": ">=7.4.0 <=11.0.7",
+      "patched": ">=11.0.8",
+      "advisory": "GHSA-c859-jr93-m5j4"
+    },
+    {
+      "id": "1251098",
+      "package": "fast-xml-parser",
+      "severity": "moderate",
+      "vulnerable": "<=5.12.0",
+      "patched": ">=5.12.1",
+      "advisory": "GHSA-7cfw-w2rf-f3jc"
+    },
+    {
+      "id": "1251594",
+      "package": "glob",
+      "severity": "moderate",
+      "vulnerable": "<=14.0.5",
+      "patched": ">=14.0.6",
+      "advisory": "GHSA-c6wh-w8c3-cv3g"
+    }
+  ]
+}

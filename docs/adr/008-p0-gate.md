@@ -25,3 +25,7 @@ CI v0.8.3 aprobó los cinco jobs terminados (resolve, quality, storage, BD clean
 ### v0.8.5
 
 Los fallos E2E v0.8.3 confirman configuración OTP incompleta y lectura de existencia de paciente en trigger invoker. Explicitamos HmacSHA1 (coherente con prueba TOTP de seis dígitos) y concedemos solo SELECT(complaint_id), sin exponer cifrados, sin cambiar migraciones históricas ni elevar el rol. Una prueba SQL ejecuta las restricciones diferidas bajo nexo_api. El realm existente no se reimporta automáticamente: configuración administrativa local autorizada, sin borrar volúmenes. Runtime: candidato separado de las dependencias principales, resolución y auditoría auténticas antes de promocionar. No forzar majors de SDK. Gate cerrado.
+
+### v0.8.6
+
+Promover exclusivamente el patch y lock auténticos del candidato 49587593666 (artefacto 16905030012), validado por build/tests/auditoría. No resolver de nuevo ni forzar los cambios mayores de storage. El CI principal debe confirmar integración y E2E con la nueva resolución antes de aprobar P0.
