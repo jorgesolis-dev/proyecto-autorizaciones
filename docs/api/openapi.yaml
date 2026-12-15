@@ -6405,6 +6405,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PublicAttachment'
+        notices:
+          type: array
+          description: Hasta 25 avisos operativos genéricos no sustantivos, sin contenido clínico.
+          maxItems: 25
+          items:
+            $ref: '#/components/schemas/PublicMessage'
         informationRequests:
           type: array
           items:
@@ -6722,13 +6728,16 @@ components:
     PublicNoticeRequest:
       type: object
       additionalProperties: false
+      description: Política local P0 S06. Solo avisos operativos predefinidos y no sustantivos. Una respuesta sustantiva requiere publicación autorizada de una versión.
       properties:
         body:
           type: string
-          minLength: 1
-          maxLength: 10000
+          enum:
+          - Tu reclamo está siendo revisado por el equipo institucional.
+          - La gestión de tu reclamo continúa. Te informaremos cuando haya novedades.
         substantive:
           type: boolean
+          const: false
       required:
       - body
       - substantive

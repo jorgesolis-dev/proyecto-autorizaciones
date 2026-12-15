@@ -1,3 +1,4 @@
+import {CommunicationsController} from './communications.js';
 import {AssignmentsController} from './assignments.js';
 import {EvidenceController} from './evidence.js';
 import {OperationalSlaController} from './operational-sla.js';
@@ -19,5 +20,5 @@ class PublicController {
   constructor(private readonly catalogs:CatalogService){}
   @Get('catalogs') async list(){try{return await this.catalogs.list();}catch{throw new ServiceUnavailableException();}}
 }
-@Module({controllers:[HealthController,PublicController,IdentityController,ExternalController,ComplaintsController,IntakeController,ClassificationController,AssignmentsController,EvidenceController,OperationalSlaController],providers:[DatabaseService,CatalogService,IdentityService,ExternalService]})
+@Module({controllers:[HealthController,PublicController,IdentityController,ExternalController,ComplaintsController,IntakeController,ClassificationController,AssignmentsController,EvidenceController,OperationalSlaController,CommunicationsController],providers:[DatabaseService,CatalogService,IdentityService,ExternalService]})
 export class AppModule {}

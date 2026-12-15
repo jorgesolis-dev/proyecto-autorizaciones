@@ -30,3 +30,4 @@ export * from './clam.js';
 export * from './intake-core.js';
 
 export * from './operations-core.js';
+export * from './communications-core.js';

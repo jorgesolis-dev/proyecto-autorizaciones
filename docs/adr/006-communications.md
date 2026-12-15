@@ -1,0 +1,5 @@
+# ADR-006 — Publicación exacta y no eludible
+
+Estado: propuesta implementada, pendiente validación integral e institucional.
+
+Se reutilizan response_versions, approvals, internal_notes, public_messages y SLA, sin tablas nuevas. Se agregan snapshots de visibilidad y scopes, epoch del revisor y marca explícita de publicación. Las seis migraciones previas no se editan. Los avisos genéricos solo usan dos plantillas y nunca son sustantivos; el OpenAPI añade notices opcional y restringe el aviso aún no implementado en S05. Decisiones nuevas o cambios materiales no reescriben borradores. Publicación y primera respuesta en una transacción con constraint diferido; correo separado vía Outbox. El estado final de esta etapa es RESPONDIDO, cierre pertenece a S07. El supervisor debe satisfacer la política ABAC conservadora de todos los scopes. Casos sensibles pueden mostrar exclusivamente respuesta aprobada al destinatario verificado/autorizado; ningún otro dato sensible se desbloquea. Sin marca S06 no se presume autorización retroactiva. No representa DLP automático; se requiere revisión humana e institucional. No se certifica funcionamiento hasta ejecutar pruebas reales.

@@ -1,6 +1,6 @@
 {
   "name": "@nexo/database",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +14,8 @@
     "@prisma/client": "7.0.0",
     "@prisma/adapter-pg": "7.0.0",
     "pg": "8.16.3",
-    "@nexo/config": "workspace:*"
+    "@nexo/config": "workspace:*",
+    "@prisma/client-runtime-utils": "7.0.0"
   },
   "devDependencies": {
     "prisma": "7.0.0",

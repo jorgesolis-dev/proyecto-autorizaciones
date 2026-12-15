@@ -594,6 +594,7 @@ model AreaReport {
 
 /// Notas internas nunca expuestas automáticamente
 model InternalNote {
+  reviewScopes ReviewScope[] @map("review_scopes") @default([CALIDAD, CLINICA, LEGAL, PRIVACIDAD, RRHH])
   id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
   complaintId String @db.Uuid @map("complaint_id")
   authorId String @db.Uuid @map("author_id")
@@ -654,6 +655,9 @@ model ResponseVersion {
   authorId String @db.Uuid @map("author_id")
   body String
   contentHash Bytes @map("content_hash")
+  publicAuthorizedAt DateTime? @db.Timestamptz(6) @map("public_authorized_at")
+  visibilitySensitivity Sensitivity @map("visibility_sensitivity") @default(CRITICA)
+  reviewScopes ReviewScope[] @map("review_scopes") @default([CALIDAD, CLINICA, LEGAL, PRIVACIDAD, RRHH])
   publishedAt DateTime? @db.Timestamptz(6) @map("published_at")
   publishedById String? @db.Uuid @map("published_by_id")
   createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
@@ -696,6 +700,7 @@ model ClosureProposal {
 
 /// Decisión especializada sobre versión o propuesta de cierre
 model Approval {
+  reviewerAuthzVersion Int? @map("reviewer_authz_version")
   id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
   complaintId String @db.Uuid @map("complaint_id")
   target ApprovalTarget

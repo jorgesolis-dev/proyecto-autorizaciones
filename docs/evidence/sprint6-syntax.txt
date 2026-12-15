@@ -1,0 +1,2 @@
+49 archivos TypeScript/TSX (apps, packages, tests); 0 errores de transpilación sintáctica. No equivale a typecheck/build integral.
+

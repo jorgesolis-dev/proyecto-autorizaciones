@@ -35,7 +35,7 @@ for p in pkgs.values():
   if version=='workspace:*':assert name in pkgs
 assert {x['id'] for x in rows if x['sprint']=='S02' and x['type']!='Sub-task'}=={f'A0{i}' for i in range(1,5)}
 assert 'CREATE TABLE oidc_transactions' in (root/'packages/database/prisma/migrations/202612140003_identity_jobs/migration.sql').read_text()
-for rel, digest in {'packages/database/prisma/migrations/202612140002_foundations/migration.sql': '1a88b5f7b6478fcbf5078f7f17276f6d374a11680d04d64790df566d63453163', 'docs/api/openapi.yaml': '716b5d1bf762379fe30cf8ee56e82f6170036a63f3c24e8e96278256fa5c0c75', 'docs/api/operation-permissions.json': '36a4cbd4b71297d05e156e24cbc088c396b0d21dd130e09acf5beb1d85361951'}.items():
+for rel, digest in {'packages/database/prisma/migrations/202612140002_foundations/migration.sql': '1a88b5f7b6478fcbf5078f7f17276f6d374a11680d04d64790df566d63453163', 'docs/api/openapi.yaml': 'c76c34c252fa70f18109d12ea90abffee1cd8bff13b896b39b274ec4f2aad3f0', 'docs/api/operation-permissions.json': '36a4cbd4b71297d05e156e24cbc088c396b0d21dd130e09acf5beb1d85361951'}.items():
  assert hashlib.sha256((root/rel).read_bytes()).hexdigest()==digest,rel
 print(f'PASS: {len(ops)} operaciones, {count} refs, 44 tablas baseline, 48 modelos, 22 enums, baseline SHA-256, F01–F07, {len(pkgs)} workspaces')
 assert {x['id'] for x in rows if x['sprint']=='S03' and x['type']!='Sub-task'}=={'P01','P02','A05','P03'}
@@ -55,3 +55,11 @@ assert hashlib.sha256((root/'packages/database/prisma/migrations/202612140004_re
 assert {x['id'] for x in rows if x['sprint']=='S05' and x['type']!='Sub-task'}=={f'G0{i}' for i in range(2,7)}
 assert hashlib.sha256((root/'packages/database/prisma/migrations/202612150005_intake/migration.sql').read_bytes()).hexdigest()=='8edc36245794466d6a1d30115a15d93f9931702eedd349111a1125b8da9410d5'
 assert 'CREATE TABLE representation_decisions' in (root/'packages/database/prisma/migrations/202612150006_operations/migration.sql').read_text()
+
+assert {x['id'] for x in rows if x['sprint']=='S06' and x['type']!='Sub-task'}=={'R01','R02','R03'}
+assert all(x['status']=='In Progress' for x in rows if x['sprint']=='S06')
+assert api['components']['schemas']['PublicNoticeRequest']['properties']['substantive']['const'] is False
+assert 'notices' in api['components']['schemas']['PublicComplaint']['properties']
+assert 'notices' not in api['components']['schemas']['PublicComplaint']['required']
+assert hashlib.sha256((root/'packages/database/prisma/migrations/202612150006_operations/migration.sql').read_bytes()).hexdigest()=='fc7ec27fe8c5dc949bb5aff8374b90de42a37266f8a55616bea69f69ee3ed0ff'
+assert 'CREATE FUNCTION nexo_complete_first_response' in (root/'packages/database/prisma/migrations/202612150007_communications/migration.sql').read_text()

@@ -45,3 +45,10 @@ GRANT UPDATE (revoked_at,revoked_by_id,revocation_reason) ON attachment_grants T
 GRANT UPDATE (acknowledged_at,acknowledged_by_id) ON alerts TO nexo_api;
 GRANT EXECUTE ON FUNCTION nexo_sla_tick() TO nexo_worker;
 GRANT EXECUTE ON FUNCTION nexo_route_alert(uuid,uuid,uuid) TO nexo_worker;
+
+-- Sprint 6: notes, notices, versions and approvals; historical content immutable.
+GRANT SELECT,INSERT ON internal_notes,public_messages,approvals TO nexo_api;
+GRANT INSERT ON response_versions TO nexo_api;
+GRANT UPDATE (published_at,published_by_id) ON response_versions TO nexo_api;
+GRANT EXECUTE ON FUNCTION nexo_complete_first_response(uuid) TO nexo_api;
+GRANT EXECUTE ON FUNCTION nexo_s6_notification_contact(uuid,uuid) TO nexo_worker;
