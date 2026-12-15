@@ -1,0 +1,15 @@
+import { Controller, Get, Module, ServiceUnavailableException } from '@nestjs/common';
+import { DatabaseService, CatalogService } from '@nexo/backend';
+@Controller('health')
+class HealthController {
+  constructor(private readonly db:DatabaseService) {}
+  @Get('live') live(){return {status:'ok'};}
+  @Get('ready') async ready(){if(!await this.db.ready())throw new ServiceUnavailableException();return {status:'ok'};}
+}
+@Controller('api/v1/public')
+class PublicController {
+  constructor(private readonly catalogs:CatalogService){}
+  @Get('catalogs') async list(){try{return await this.catalogs.list();}catch{throw new ServiceUnavailableException();}}
+}
+@Module({controllers:[HealthController,PublicController],providers:[DatabaseService,CatalogService]})
+export class AppModule {}

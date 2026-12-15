@@ -1,0 +1,91 @@
+name: nexo-foundations
+x-app: &app
+  image: nexo-foundations:local
+  build:
+    context: .
+    dockerfile: infra/docker/Dockerfile
+  restart: 'no'
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: nexo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
+    ports: ['127.0.0.1:${POSTGRES_PORT:-5432}:5432']
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL','pg_isready -U postgres -d nexo']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *app
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      NEXO_ENV: local
+      ADMIN_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/nexo
+      MIGRATION_DATABASE_URL: postgresql://nexo_migrator:${MIGRATOR_PASSWORD:?configure MIGRATOR_PASSWORD}@postgres:5432/nexo
+      MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?configure API_DB_PASSWORD}
+      WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD:?configure WORKER_DB_PASSWORD}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD:?configure AUDIT_DB_PASSWORD}
+    command: ['bash','scripts/bootstrap-db.sh']
+  api:
+    <<: *app
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      NEXO_ENV: local
+      DATABASE_URL: postgresql://nexo_api:${API_DB_PASSWORD}@postgres:5432/nexo
+      API_PORT: '3000'
+      ALLOWED_ORIGINS: http://localhost:${PORTAL_PORT:-5173},http://localhost:${BACKOFFICE_PORT:-5174},http://127.0.0.1:${PORTAL_PORT:-5173},http://127.0.0.1:${BACKOFFICE_PORT:-5174}
+    command: ['pnpm','--filter','@nexo/api','start']
+    healthcheck:
+      test: ['CMD','node','-e','fetch("http://127.0.0.1:3000/health/ready").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 5s
+      timeout: 8s
+      retries: 25
+  worker:
+    <<: *app
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      NEXO_ENV: local
+      DATABASE_URL: postgresql://nexo_worker:${WORKER_DB_PASSWORD}@postgres:5432/nexo
+      WORKER_PORT: '3001'
+    command: ['pnpm','--filter','@nexo/worker','start']
+    healthcheck:
+      test: ['CMD','node','-e','fetch("http://127.0.0.1:3001/health/ready").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 5s
+      timeout: 8s
+      retries: 25
+  portal:
+    <<: *app
+    depends_on:
+      api: {condition: service_healthy}
+    environment:
+      API_PROXY_TARGET: http://api:3000
+    ports: ['127.0.0.1:${PORTAL_PORT:-5173}:5173']
+    command: ['pnpm','--filter','@nexo/portal','start']
+    healthcheck:
+      test: ['CMD','node','-e','fetch("http://127.0.0.1:5173/").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  backoffice:
+    <<: *app
+    depends_on:
+      api: {condition: service_healthy}
+    environment:
+      API_PROXY_TARGET: http://api:3000
+    ports: ['127.0.0.1:${BACKOFFICE_PORT:-5174}:5174']
+    command: ['pnpm','--filter','@nexo/backoffice','start']
+    healthcheck:
+      test: ['CMD','node','-e','fetch("http://127.0.0.1:5174/").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  pgdata:

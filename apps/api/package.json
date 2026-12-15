@@ -1,0 +1,29 @@
+{
+  "name": "@nexo/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "node --watch dist/main.js",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@nexo/backend": "workspace:*",
+    "@nexo/config": "workspace:*",
+    "@nexo/contracts": "workspace:*",
+    "@nestjs/common": "11.1.6",
+    "@nestjs/core": "11.1.6",
+    "@nestjs/platform-express": "11.1.6",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "class-validator": "0.14.2",
+    "class-transformer": "0.5.1",
+    "helmet": "8.1.0",
+    "express-rate-limit": "8.0.1"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.3"
+  }
+}

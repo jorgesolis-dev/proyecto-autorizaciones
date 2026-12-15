@@ -1,0 +1,1044 @@
+// Esquema de referencia Prisma ORM 7; fijar versión y validar antes de producción.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ComplaintStatus {
+  NUEVO
+  EN_REVISION
+  DERIVADO
+  EN_GESTION
+  PENDIENTE_INFORMACION
+  RESPONDIDO
+  CERRADO
+  RECHAZADO
+  @@map("complaint_status")
+}
+
+enum Priority {
+  BAJA
+  MEDIA
+  ALTA
+  CRITICA
+  @@map("priority")
+}
+
+enum Sensitivity {
+  NORMAL
+  SENSIBLE
+  CRITICA
+  @@map("sensitivity")
+}
+
+enum Relationship {
+  PACIENTE
+  FAMILIAR
+  REPRESENTANTE
+  OTRO
+  @@map("relationship")
+}
+
+enum RiskFlag {
+  RIESGO_ACTUAL
+  SEGURIDAD_PACIENTE
+  LEGAL
+  MALA_PRAXIS
+  EVENTO_ADVERSO
+  DISCRIMINACION_ACOSO
+  PRIVACIDAD
+  @@map("risk_flag")
+}
+
+enum AssignmentStatus {
+  PENDIENTE
+  ACEPTADA
+  RECHAZADA
+  FINALIZADA
+  @@map("assignment_status")
+}
+
+enum ReviewScope {
+  CALIDAD
+  CLINICA
+  LEGAL
+  PRIVACIDAD
+  RRHH
+  @@map("review_scope")
+}
+
+enum Decision {
+  APROBADA
+  RECHAZADA
+  @@map("decision")
+}
+
+enum ApprovalTarget {
+  RESPUESTA
+  CIERRE
+  @@map("approval_target")
+}
+
+enum CloseType {
+  RESUELTO
+  NO_CORRESPONDE
+  DUPLICADO
+  SIN_RESPUESTA
+  DERIVADO_LEGAL
+  @@map("close_type")
+}
+
+enum ScanStatus {
+  CUARENTENA
+  LIMPIO
+  RECHAZADO
+  ERROR
+  @@map("scan_status")
+}
+
+enum Visibility {
+  INTERNA
+  EXTERNA
+  RESTRINGIDA
+  @@map("visibility")
+}
+
+enum SlaKind {
+  PRIMERA_RESPUESTA
+  RESOLUCION
+  SEGUIMIENTO
+  @@map("sla_kind")
+}
+
+enum TimeUnit {
+  MINUTOS_CORRIDOS
+  MINUTOS_HABILES
+  DIAS_HABILES
+  @@map("time_unit")
+}
+
+enum JobStatus {
+  PENDIENTE
+  EJECUTANDO
+  COMPLETADO
+  FALLIDO
+  @@map("job_status")
+}
+
+enum DeliveryStatus {
+  ACEPTADO
+  ENTREGADO
+  REBOTADO
+  ERROR
+  @@map("delivery_status")
+}
+
+enum ActorKind {
+  INTERNO
+  EXTERNO
+  SISTEMA
+  @@map("actor_kind")
+}
+
+enum SessionKind {
+  INTERNA
+  REGISTRO
+  SEGUIMIENTO
+  @@map("session_kind")
+}
+
+enum RepresentationStatus {
+  PENDIENTE
+  VALIDADA
+  RECHAZADA
+  REVOCADA
+  @@map("representation_status")
+}
+
+enum MessageKind {
+  SOLICITUD
+  RESPUESTA_USUARIO
+  AVISO_HUMANO
+  @@map("message_kind")
+}
+
+enum RequestStatus {
+  ABIERTA
+  RESPONDIDA
+  CANCELADA
+  @@map("request_status")
+}
+
+enum AttachmentKind {
+  GENERAL
+  ADMINISTRATIVO
+  CLINICO
+  LEGAL
+  REPRESENTACION
+  @@map("attachment_kind")
+}
+
+/// Sedes institucionales
+model Site {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  code String
+  name String
+  active Boolean @default(true)
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([code], map: "sites_uq_1")
+  relatedService1 Service[] @relation("Service_1")
+  relatedArea1 Area[] @relation("Area_1")
+  relatedUserSiteScope2 UserSiteScope[] @relation("UserSiteScope_2")
+  relatedReviewerGrant2 ReviewerGrant[] @relation("ReviewerGrant_2")
+  relatedComplaint1 Complaint[] @relation("Complaint_1")
+  @@map("sites")
+}
+
+/// Servicios de una sede
+model Service {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  siteId String @db.Uuid @map("site_id")
+  code String
+  name String
+  active Boolean @default(true)
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([siteId, code], map: "services_uq_1")
+  @@unique([siteId, id], map: "services_uq_2")
+  relSite1 Site @relation("Service_1", fields: [siteId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "services_fk_1")
+  relatedComplaintEvent2 ComplaintEvent[] @relation("ComplaintEvent_2")
+  @@map("services")
+}
+
+/// Áreas responsables, restringidas por sede
+model Area {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  siteId String @db.Uuid @map("site_id")
+  code String
+  name String
+  active Boolean @default(true)
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([siteId, code], map: "areas_uq_1")
+  @@unique([siteId, id], map: "areas_uq_2")
+  relSite1 Site @relation("Area_1", fields: [siteId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "areas_fk_1")
+  relatedUserAreaMembership2 UserAreaMembership[] @relation("UserAreaMembership_2")
+  relatedAssignment2 Assignment[] @relation("Assignment_2")
+  relatedAssignment3 Assignment[] @relation("Assignment_3")
+  @@map("areas")
+}
+
+/// Catálogo de categorías y prioridad inicial
+model Category {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  code String
+  name String
+  basePriority Priority @map("base_priority")
+  active Boolean @default(true)
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([code], map: "categories_uq_1")
+  relatedComplaintEvent3 ComplaintEvent[] @relation("ComplaintEvent_3")
+  relatedClassification2 Classification[] @relation("Classification_2")
+  @@map("categories")
+}
+
+/// Identidades internas aprovisionadas
+model User {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  issuer String
+  subject String
+  displayName String @map("display_name")
+  email String
+  active Boolean @default(true)
+  authzVersion Int @map("authz_version") @default(1)
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([issuer, subject], map: "users_uq_1")
+  relatedUserRole1 UserRole[] @relation("UserRole_1")
+  relatedUserAreaMembership1 UserAreaMembership[] @relation("UserAreaMembership_1")
+  relatedUserSiteScope1 UserSiteScope[] @relation("UserSiteScope_1")
+  relatedReviewerGrant1 ReviewerGrant[] @relation("ReviewerGrant_1")
+  relatedRepresentationGrant2 RepresentationGrant[] @relation("RepresentationGrant_2")
+  relatedClassification3 Classification[] @relation("Classification_3")
+  relatedComplaintRisk2 ComplaintRisk[] @relation("ComplaintRisk_2")
+  relatedComplaintRisk3 ComplaintRisk[] @relation("ComplaintRisk_3")
+  relatedAssignment4 Assignment[] @relation("Assignment_4")
+  relatedAssignment5 Assignment[] @relation("Assignment_5")
+  relatedAreaReport2 AreaReport[] @relation("AreaReport_2")
+  relatedInternalNote2 InternalNote[] @relation("InternalNote_2")
+  relatedPublicMessage2 PublicMessage[] @relation("PublicMessage_2")
+  relatedResponseVersion2 ResponseVersion[] @relation("ResponseVersion_2")
+  relatedResponseVersion3 ResponseVersion[] @relation("ResponseVersion_3")
+  relatedClosureProposal3 ClosureProposal[] @relation("ClosureProposal_3")
+  relatedApproval4 Approval[] @relation("Approval_4")
+  relatedResolution2 Resolution[] @relation("Resolution_2")
+  relatedAttachment4 Attachment[] @relation("Attachment_4")
+  relatedAttachmentGrant2 AttachmentGrant[] @relation("AttachmentGrant_2")
+  relatedAttachmentGrant3 AttachmentGrant[] @relation("AttachmentGrant_3")
+  relatedSlaEvent2 SlaEvent[] @relation("SlaEvent_2")
+  relatedSession1 Session[] @relation("Session_1")
+  relatedAuditEvent2 AuditEvent[] @relation("AuditEvent_2")
+  relatedAlert3 Alert[] @relation("Alert_3")
+  @@map("users")
+}
+
+/// Roles internos estables
+model Role {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  code String
+  name String
+  active Boolean @default(true)
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([code], map: "roles_uq_1")
+  relatedRolePermission1 RolePermission[] @relation("RolePermission_1")
+  relatedUserRole2 UserRole[] @relation("UserRole_2")
+  @@map("roles")
+}
+
+/// Capacidades de aplicación
+model Permission {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  code String
+  description String
+  @@unique([code], map: "permissions_uq_1")
+  relatedRolePermission2 RolePermission[] @relation("RolePermission_2")
+  @@map("permissions")
+}
+
+/// Capacidad asignada al rol
+model RolePermission {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  roleId String @db.Uuid @map("role_id")
+  permissionId String @db.Uuid @map("permission_id")
+  @@unique([roleId, permissionId], map: "role_permissions_uq_1")
+  @@index([permissionId], map: "role_permissions_ix_1")
+  relRole1 Role @relation("RolePermission_1", fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "role_permissions_fk_1")
+  relPermission2 Permission @relation("RolePermission_2", fields: [permissionId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "role_permissions_fk_2")
+  @@map("role_permissions")
+}
+
+/// Rol de usuario, con ámbito evaluado aparte
+model UserRole {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  userId String @db.Uuid @map("user_id")
+  roleId String @db.Uuid @map("role_id")
+  active Boolean @default(true)
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([userId, roleId], map: "user_roles_uq_1")
+  @@index([roleId], map: "user_roles_ix_1")
+  relUser1 User @relation("UserRole_1", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "user_roles_fk_1")
+  relRole2 Role @relation("UserRole_2", fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "user_roles_fk_2")
+  @@map("user_roles")
+}
+
+/// Áreas autorizadas de usuario
+model UserAreaMembership {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  userId String @db.Uuid @map("user_id")
+  areaId String @db.Uuid @map("area_id")
+  active Boolean @default(true)
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([userId, areaId], map: "user_area_memberships_uq_1")
+  @@index([areaId], map: "user_area_memberships_ix_1")
+  relUser1 User @relation("UserAreaMembership_1", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "user_area_memberships_fk_1")
+  relArea2 Area @relation("UserAreaMembership_2", fields: [areaId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "user_area_memberships_fk_2")
+  @@map("user_area_memberships")
+}
+
+/// Ámbito explícito para supervisor y auditor
+model UserSiteScope {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  userId String @db.Uuid @map("user_id")
+  siteId String @db.Uuid @map("site_id")
+  active Boolean @default(true)
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([userId, siteId], map: "user_site_scopes_uq_1")
+  @@index([siteId], map: "user_site_scopes_ix_1")
+  relUser1 User @relation("UserSiteScope_1", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "user_site_scopes_fk_1")
+  relSite2 Site @relation("UserSiteScope_2", fields: [siteId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "user_site_scopes_fk_2")
+  @@map("user_site_scopes")
+}
+
+/// Capacidad especializada por sede
+model ReviewerGrant {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  userId String @db.Uuid @map("user_id")
+  siteId String @db.Uuid @map("site_id")
+  scope ReviewScope
+  active Boolean @default(true)
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([userId, siteId, scope], map: "reviewer_grants_uq_1")
+  @@index([siteId], map: "reviewer_grants_ix_1")
+  relUser1 User @relation("ReviewerGrant_1", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "reviewer_grants_fk_1")
+  relSite2 Site @relation("ReviewerGrant_2", fields: [siteId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "reviewer_grants_fk_2")
+  @@map("reviewer_grants")
+}
+
+/// Agregado raíz y estado vigente
+model Complaint {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  number String
+  siteId String @db.Uuid @map("site_id")
+  status ComplaintStatus @default(NUEVO)
+  version Int @default(1)
+  reviewRevision Int @map("review_revision") @default(1)
+  receivedAt DateTime @db.Timestamptz(6) @map("received_at") @default(now())
+  updatedAt DateTime @db.Timestamptz(6) @map("updated_at") @default(now())
+  closedAt DateTime? @db.Timestamptz(6) @map("closed_at")
+  rejectedAt DateTime? @db.Timestamptz(6) @map("rejected_at")
+  rejectionReason String? @map("rejection_reason")
+  duplicateOfId String? @db.Uuid @map("duplicate_of_id")
+  resumeStatus ComplaintStatus? @map("resume_status")
+  @@unique([number], map: "complaints_uq_1")
+  @@unique([id, siteId], map: "complaints_uq_2")
+  @@index([siteId, status, receivedAt, id], map: "complaints_ix_1")
+  @@index([status, receivedAt, id], map: "complaints_ix_2")
+  @@index([duplicateOfId], map: "complaints_ix_3")
+  relSite1 Site @relation("Complaint_1", fields: [siteId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "complaints_fk_1")
+  relComplaint2 Complaint? @relation("Complaint_2", fields: [duplicateOfId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "complaints_fk_2")
+  relatedComplaint2 Complaint[] @relation("Complaint_2")
+  relatedClaimant1 Claimant? @relation("Claimant_1")
+  relatedAffectedPatient1 AffectedPatient? @relation("AffectedPatient_1")
+  relatedComplaintEvent1 ComplaintEvent[] @relation("ComplaintEvent_1")
+  relatedRepresentationGrant1 RepresentationGrant[] @relation("RepresentationGrant_1")
+  relatedClassification1 Classification[] @relation("Classification_1")
+  relatedComplaintRisk1 ComplaintRisk[] @relation("ComplaintRisk_1")
+  relatedAssignment1 Assignment[] @relation("Assignment_1")
+  relatedInternalNote1 InternalNote[] @relation("InternalNote_1")
+  relatedPublicMessage1 PublicMessage[] @relation("PublicMessage_1")
+  relatedResponseVersion1 ResponseVersion[] @relation("ResponseVersion_1")
+  relatedClosureProposal1 ClosureProposal[] @relation("ClosureProposal_1")
+  relatedApproval1 Approval[] @relation("Approval_1")
+  relatedAttachment1 Attachment[] @relation("Attachment_1")
+  relatedSlaObjective1 SlaObjective[] @relation("SlaObjective_1")
+  relatedVerificationChallenge1 VerificationChallenge[] @relation("VerificationChallenge_1")
+  relatedSession2 Session[] @relation("Session_2")
+  relatedAuditEvent1 AuditEvent[] @relation("AuditEvent_1")
+  relatedOutboxEvent1 OutboxEvent[] @relation("OutboxEvent_1")
+  relatedAlert1 Alert[] @relation("Alert_1")
+  relatedIdempotencyKey1 IdempotencyKey[] @relation("IdempotencyKey_1")
+  consumedRegistration Session? @relation("ConsumedRegistration")
+  @@map("complaints")
+}
+
+/// Identidad y contacto por reclamo, no maestro
+model Claimant {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  fullName String @map("full_name")
+  documentCipher Bytes @map("document_cipher")
+  emailCipher Bytes @map("email_cipher")
+  emailLookup Bytes @map("email_lookup")
+  phoneCipher Bytes @map("phone_cipher")
+  relationship Relationship
+  emailVerifiedAt DateTime? @db.Timestamptz(6) @map("email_verified_at")
+  privacyNoticeVersion String @map("privacy_notice_version")
+  privacyAckAt DateTime @db.Timestamptz(6) @map("privacy_ack_at")
+  @@unique([complaintId], map: "claimants_uq_1")
+  relComplaint1 Complaint @relation("Claimant_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "claimants_fk_1")
+  @@map("claimants")
+}
+
+/// Paciente distinto del reclamante, mínimo necesario
+model AffectedPatient {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  fullNameCipher Bytes @map("full_name_cipher")
+  documentCipher Bytes? @map("document_cipher")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([complaintId], map: "affected_patients_uq_1")
+  relComplaint1 Complaint @relation("AffectedPatient_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "affected_patients_fk_1")
+  @@map("affected_patients")
+}
+
+/// Hecho y texto original inmutable
+model ComplaintEvent {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  siteId String @db.Uuid @map("site_id")
+  serviceId String @db.Uuid @map("service_id")
+  suggestedCategoryId String @db.Uuid @map("suggested_category_id")
+  eventDate DateTime @db.Date @map("event_date")
+  approximate Boolean @default(false)
+  professionalCipher Bytes? @map("professional_cipher")
+  description String
+  expectedOutcome String? @map("expected_outcome")
+  currentRisk Boolean @map("current_risk")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([complaintId], map: "complaint_events_uq_1")
+  @@index([complaintId, siteId], map: "complaint_events_ix_1")
+  @@index([siteId, serviceId], map: "complaint_events_ix_2")
+  @@index([suggestedCategoryId], map: "complaint_events_ix_3")
+  relComplaint1 Complaint @relation("ComplaintEvent_1", fields: [complaintId, siteId], references: [id, siteId], onDelete: Restrict, onUpdate: Restrict, map: "complaint_events_fk_1")
+  relService2 Service @relation("ComplaintEvent_2", fields: [siteId, serviceId], references: [siteId, id], onDelete: Restrict, onUpdate: Restrict, map: "complaint_events_fk_2")
+  relCategory3 Category @relation("ComplaintEvent_3", fields: [suggestedCategoryId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "complaint_events_fk_3")
+  @@map("complaint_events")
+}
+
+/// Validación institucional del acceso a terceros
+model RepresentationGrant {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  status RepresentationStatus @default(PENDIENTE)
+  scopes Json @db.JsonB
+  reviewedById String? @db.Uuid @map("reviewed_by_id")
+  reviewedAt DateTime? @db.Timestamptz(6) @map("reviewed_at")
+  expiresAt DateTime? @db.Timestamptz(6) @map("expires_at")
+  reason String?
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([complaintId, id], map: "representation_grants_uq_1")
+  @@index([complaintId, status], map: "representation_grants_ix_1")
+  @@index([reviewedById], map: "representation_grants_ix_2")
+  relComplaint1 Complaint @relation("RepresentationGrant_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "representation_grants_fk_1")
+  relUser2 User? @relation("RepresentationGrant_2", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "representation_grants_fk_2")
+  relatedAttachment3 Attachment[] @relation("Attachment_3")
+  @@map("representation_grants")
+}
+
+/// Versiones de categoría, prioridad y sensibilidad
+model Classification {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  categoryId String @db.Uuid @map("category_id")
+  priority Priority
+  sensitivity Sensitivity
+  revision Int
+  classifiedById String? @db.Uuid @map("classified_by_id")
+  reason String
+  endedAt DateTime? @db.Timestamptz(6) @map("ended_at")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([complaintId, revision], map: "classifications_uq_1")
+  @@index([priority, endedAt], map: "classifications_ix_1")
+  @@index([categoryId, endedAt], map: "classifications_ix_2")
+  @@index([classifiedById], map: "classifications_ix_3")
+  relComplaint1 Complaint @relation("Classification_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "classifications_fk_1")
+  relCategory2 Category @relation("Classification_2", fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "classifications_fk_2")
+  relUser3 User? @relation("Classification_3", fields: [classifiedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "classifications_fk_3")
+  @@map("classifications")
+}
+
+/// Marcadores independientes de categoría
+model ComplaintRisk {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  flag RiskFlag
+  markedById String? @db.Uuid @map("marked_by_id")
+  reason String
+  clearedAt DateTime? @db.Timestamptz(6) @map("cleared_at")
+  clearedById String? @db.Uuid @map("cleared_by_id")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@index([complaintId, flag], map: "complaint_risks_ix_1")
+  @@index([markedById], map: "complaint_risks_ix_2")
+  @@index([clearedById], map: "complaint_risks_ix_3")
+  relComplaint1 Complaint @relation("ComplaintRisk_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "complaint_risks_fk_1")
+  relUser2 User? @relation("ComplaintRisk_2", fields: [markedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "complaint_risks_fk_2")
+  relUser3 User? @relation("ComplaintRisk_3", fields: [clearedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "complaint_risks_fk_3")
+  @@map("complaint_risks")
+}
+
+/// Derivación y responsable operativo vigente
+model Assignment {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  siteId String @db.Uuid @map("site_id")
+  fromAreaId String? @db.Uuid @map("from_area_id")
+  areaId String @db.Uuid @map("area_id")
+  assigneeId String? @db.Uuid @map("assignee_id")
+  assignedById String @db.Uuid @map("assigned_by_id")
+  reason String
+  status AssignmentStatus @default(PENDIENTE)
+  dueAt DateTime @db.Timestamptz(6) @map("due_at")
+  acceptedAt DateTime? @db.Timestamptz(6) @map("accepted_at")
+  endedAt DateTime? @db.Timestamptz(6) @map("ended_at")
+  endReason String? @map("end_reason")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([complaintId, id], map: "assignments_uq_1")
+  @@index([areaId, endedAt, dueAt], map: "assignments_ix_1")
+  @@index([assigneeId, endedAt], map: "assignments_ix_2")
+  @@index([complaintId, siteId], map: "assignments_ix_3")
+  @@index([siteId, fromAreaId], map: "assignments_ix_4")
+  @@index([siteId, areaId], map: "assignments_ix_5")
+  @@index([assignedById], map: "assignments_ix_6")
+  relComplaint1 Complaint @relation("Assignment_1", fields: [complaintId, siteId], references: [id, siteId], onDelete: Restrict, onUpdate: Restrict, map: "assignments_fk_1")
+  relArea2 Area? @relation("Assignment_2", fields: [siteId, fromAreaId], references: [siteId, id], onDelete: Restrict, onUpdate: Restrict, map: "assignments_fk_2")
+  relArea3 Area @relation("Assignment_3", fields: [siteId, areaId], references: [siteId, id], onDelete: Restrict, onUpdate: Restrict, map: "assignments_fk_3")
+  relUser4 User? @relation("Assignment_4", fields: [assigneeId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "assignments_fk_4")
+  relUser5 User @relation("Assignment_5", fields: [assignedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "assignments_fk_5")
+  relatedAreaReport1 AreaReport[] @relation("AreaReport_1")
+  @@map("assignments")
+}
+
+/// Informe interno de investigación
+model AreaReport {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  assignmentId String @db.Uuid @map("assignment_id")
+  authorId String @db.Uuid @map("author_id")
+  body String
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@index([complaintId, createdAt], map: "area_reports_ix_1")
+  @@index([complaintId, assignmentId], map: "area_reports_ix_2")
+  @@index([authorId], map: "area_reports_ix_3")
+  relAssignment1 Assignment @relation("AreaReport_1", fields: [complaintId, assignmentId], references: [complaintId, id], onDelete: Restrict, onUpdate: Restrict, map: "area_reports_fk_1")
+  relUser2 User @relation("AreaReport_2", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "area_reports_fk_2")
+  @@map("area_reports")
+}
+
+/// Notas internas nunca expuestas automáticamente
+model InternalNote {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  authorId String @db.Uuid @map("author_id")
+  body String
+  sensitivity Sensitivity
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@index([complaintId, createdAt], map: "internal_notes_ix_1")
+  @@index([authorId], map: "internal_notes_ix_2")
+  relComplaint1 Complaint @relation("InternalNote_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "internal_notes_fk_1")
+  relUser2 User @relation("InternalNote_2", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "internal_notes_fk_2")
+  @@map("internal_notes")
+}
+
+/// Comunicación pública aprobada o ingresada por usuario
+model PublicMessage {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  kind MessageKind
+  actorKind ActorKind @map("actor_kind")
+  authorId String? @db.Uuid @map("author_id")
+  body String
+  substantive Boolean @default(false)
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([complaintId, id], map: "public_messages_uq_1")
+  @@index([complaintId, createdAt], map: "public_messages_ix_1")
+  @@index([authorId], map: "public_messages_ix_2")
+  relComplaint1 Complaint @relation("PublicMessage_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "public_messages_fk_1")
+  relUser2 User? @relation("PublicMessage_2", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "public_messages_fk_2")
+  relatedInformationRequest1 InformationRequest[] @relation("InformationRequest_1")
+  relatedInformationRequest2 InformationRequest[] @relation("InformationRequest_2")
+  @@map("public_messages")
+}
+
+/// Solicitud de información P1
+model InformationRequest {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  messageId String @db.Uuid @map("message_id")
+  responseMessageId String? @db.Uuid @map("response_message_id")
+  status RequestStatus @default(ABIERTA)
+  dueAt DateTime @db.Timestamptz(6) @map("due_at")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([messageId], map: "information_requests_uq_1")
+  @@index([complaintId, status], map: "information_requests_ix_1")
+  @@index([complaintId, messageId], map: "information_requests_ix_2")
+  @@index([complaintId, responseMessageId], map: "information_requests_ix_3")
+  relPublicMessage1 PublicMessage @relation("InformationRequest_1", fields: [complaintId, messageId], references: [complaintId, id], onDelete: Restrict, onUpdate: Restrict, map: "information_requests_fk_1")
+  relPublicMessage2 PublicMessage? @relation("InformationRequest_2", fields: [complaintId, responseMessageId], references: [complaintId, id], onDelete: Restrict, onUpdate: Restrict, map: "information_requests_fk_2")
+  @@map("information_requests")
+}
+
+/// Texto de respuesta versionado; publicar sin editar contenido
+model ResponseVersion {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  revision Int
+  reviewRevision Int @map("review_revision")
+  authorId String @db.Uuid @map("author_id")
+  body String
+  contentHash Bytes @map("content_hash")
+  publishedAt DateTime? @db.Timestamptz(6) @map("published_at")
+  publishedById String? @db.Uuid @map("published_by_id")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([complaintId, revision], map: "response_versions_uq_1")
+  @@unique([complaintId, id], map: "response_versions_uq_2")
+  @@index([complaintId, publishedAt], map: "response_versions_ix_1")
+  @@index([authorId], map: "response_versions_ix_2")
+  @@index([publishedById], map: "response_versions_ix_3")
+  relComplaint1 Complaint @relation("ResponseVersion_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "response_versions_fk_1")
+  relUser2 User @relation("ResponseVersion_2", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "response_versions_fk_2")
+  relUser3 User? @relation("ResponseVersion_3", fields: [publishedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "response_versions_fk_3")
+  relatedClosureProposal2 ClosureProposal[] @relation("ClosureProposal_2")
+  relatedApproval2 Approval[] @relation("Approval_2")
+  @@map("response_versions")
+}
+
+/// Propuesta inmutable de cierre y alcance de revisión
+model ClosureProposal {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  reviewRevision Int @map("review_revision")
+  responseVersionId String? @db.Uuid @map("response_version_id")
+  authorId String @db.Uuid @map("author_id")
+  closeType CloseType @map("close_type")
+  cause String
+  resolution String
+  actionTaken String? @map("action_taken")
+  exceptionReason String? @map("exception_reason")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([complaintId, id], map: "closure_proposals_uq_1")
+  @@index([complaintId, responseVersionId], map: "closure_proposals_ix_1")
+  @@index([authorId], map: "closure_proposals_ix_2")
+  relComplaint1 Complaint @relation("ClosureProposal_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "closure_proposals_fk_1")
+  relResponseVersion2 ResponseVersion? @relation("ClosureProposal_2", fields: [complaintId, responseVersionId], references: [complaintId, id], onDelete: Restrict, onUpdate: Restrict, map: "closure_proposals_fk_2")
+  relUser3 User @relation("ClosureProposal_3", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "closure_proposals_fk_3")
+  relatedApproval3 Approval[] @relation("Approval_3")
+  relatedResolution1 Resolution[] @relation("Resolution_1")
+  @@map("closure_proposals")
+}
+
+/// Decisión especializada sobre versión o propuesta de cierre
+model Approval {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  target ApprovalTarget
+  responseVersionId String? @db.Uuid @map("response_version_id")
+  closureProposalId String? @db.Uuid @map("closure_proposal_id")
+  reviewRevision Int @map("review_revision")
+  scope ReviewScope
+  reviewerId String @db.Uuid @map("reviewer_id")
+  decision Decision
+  reason String?
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@index([complaintId, reviewRevision, createdAt], map: "approvals_ix_1")
+  @@index([complaintId, responseVersionId], map: "approvals_ix_2")
+  @@index([complaintId, closureProposalId], map: "approvals_ix_3")
+  @@index([reviewerId], map: "approvals_ix_4")
+  relComplaint1 Complaint @relation("Approval_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "approvals_fk_1")
+  relResponseVersion2 ResponseVersion? @relation("Approval_2", fields: [complaintId, responseVersionId], references: [complaintId, id], onDelete: Restrict, onUpdate: Restrict, map: "approvals_fk_2")
+  relClosureProposal3 ClosureProposal? @relation("Approval_3", fields: [complaintId, closureProposalId], references: [complaintId, id], onDelete: Restrict, onUpdate: Restrict, map: "approvals_fk_3")
+  relUser4 User @relation("Approval_4", fields: [reviewerId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "approvals_fk_4")
+  @@map("approvals")
+}
+
+/// Cierre efectivo e inmutable, P0/P1 sin reapertura
+model Resolution {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  closureProposalId String @db.Uuid @map("closure_proposal_id")
+  closedById String @db.Uuid @map("closed_by_id")
+  closedAt DateTime @db.Timestamptz(6) @map("closed_at") @default(now())
+  @@unique([complaintId], map: "resolutions_uq_1")
+  @@index([complaintId, closureProposalId], map: "resolutions_ix_1")
+  @@index([closedById], map: "resolutions_ix_2")
+  relClosureProposal1 ClosureProposal @relation("Resolution_1", fields: [complaintId, closureProposalId], references: [complaintId, id], onDelete: Restrict, onUpdate: Restrict, map: "resolutions_fk_1")
+  relUser2 User @relation("Resolution_2", fields: [closedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "resolutions_fk_2")
+  @@map("resolutions")
+}
+
+/// Metadatos del objeto privado y resultado de escaneo
+model Attachment {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String? @db.Uuid @map("complaint_id")
+  uploadSessionId String? @db.Uuid @map("upload_session_id")
+  representationGrantId String? @db.Uuid @map("representation_grant_id")
+  storageKey String @map("storage_key")
+  originalNameCipher Bytes @map("original_name_cipher")
+  mediaType String @map("media_type")
+  sizeBytes BigInt @map("size_bytes")
+  sha256 Bytes?
+  scanStatus ScanStatus @map("scan_status") @default(CUARENTENA)
+  kind AttachmentKind
+  visibility Visibility @default(RESTRINGIDA)
+  uploadedById String? @db.Uuid @map("uploaded_by_id")
+  scannedAt DateTime? @db.Timestamptz(6) @map("scanned_at")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([storageKey], map: "attachments_uq_1")
+  @@unique([complaintId, id], map: "attachments_uq_2")
+  @@index([complaintId, scanStatus], map: "attachments_ix_1")
+  @@index([uploadSessionId], map: "attachments_ix_2")
+  @@index([complaintId, representationGrantId], map: "attachments_ix_3")
+  @@index([uploadedById], map: "attachments_ix_4")
+  relComplaint1 Complaint? @relation("Attachment_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "attachments_fk_1")
+  relSession2 Session? @relation("Attachment_2", fields: [uploadSessionId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "attachments_fk_2")
+  relRepresentationGrant3 RepresentationGrant? @relation("Attachment_3", fields: [complaintId, representationGrantId], references: [complaintId, id], onDelete: Restrict, onUpdate: Restrict, map: "attachments_fk_3")
+  relUser4 User? @relation("Attachment_4", fields: [uploadedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "attachments_fk_4")
+  relatedAttachmentGrant1 AttachmentGrant[] @relation("AttachmentGrant_1")
+  @@map("attachments")
+}
+
+/// Acceso explícito al adjunto restringido
+model AttachmentGrant {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  attachmentId String @db.Uuid @map("attachment_id")
+  userId String @db.Uuid @map("user_id")
+  grantedById String @db.Uuid @map("granted_by_id")
+  expiresAt DateTime? @db.Timestamptz(6) @map("expires_at")
+  revokedAt DateTime? @db.Timestamptz(6) @map("revoked_at")
+  reason String
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@index([attachmentId, userId, revokedAt], map: "attachment_grants_ix_1")
+  @@index([complaintId, attachmentId], map: "attachment_grants_ix_2")
+  @@index([userId], map: "attachment_grants_ix_3")
+  @@index([grantedById], map: "attachment_grants_ix_4")
+  relAttachment1 Attachment @relation("AttachmentGrant_1", fields: [complaintId, attachmentId], references: [complaintId, id], onDelete: Restrict, onUpdate: Restrict, map: "attachment_grants_fk_1")
+  relUser2 User @relation("AttachmentGrant_2", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "attachment_grants_fk_2")
+  relUser3 User @relation("AttachmentGrant_3", fields: [grantedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "attachment_grants_fk_3")
+  @@map("attachment_grants")
+}
+
+/// Calendario versionado con zona horaria
+model BusinessCalendar {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  code String
+  revision Int
+  timezone String
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([code, revision], map: "business_calendars_uq_1")
+  relatedCalendarWindow1 CalendarWindow[] @relation("CalendarWindow_1")
+  relatedCalendarHoliday1 CalendarHoliday[] @relation("CalendarHoliday_1")
+  relatedSlaPolicy1 SlaPolicy[] @relation("SlaPolicy_1")
+  @@map("business_calendars")
+}
+
+/// Tramos de trabajo local: minutos desde medianoche
+model CalendarWindow {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  calendarId String @db.Uuid @map("calendar_id")
+  weekday Int
+  startMinute Int @map("start_minute")
+  endMinute Int @map("end_minute")
+  @@unique([calendarId, weekday, startMinute], map: "calendar_windows_uq_1")
+  relBusinessCalendar1 BusinessCalendar @relation("CalendarWindow_1", fields: [calendarId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "calendar_windows_fk_1")
+  @@map("calendar_windows")
+}
+
+/// Feriados del calendario
+model CalendarHoliday {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  calendarId String @db.Uuid @map("calendar_id")
+  holidayDate DateTime @db.Date @map("holiday_date")
+  name String
+  @@unique([calendarId, holidayDate], map: "calendar_holidays_uq_1")
+  relBusinessCalendar1 BusinessCalendar @relation("CalendarHoliday_1", fields: [calendarId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "calendar_holidays_fk_1")
+  @@map("calendar_holidays")
+}
+
+/// Política por prioridad y tipo de objetivo
+model SlaPolicy {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  priority Priority
+  kind SlaKind
+  revision Int
+  amount Int
+  unit TimeUnit
+  calendarId String? @db.Uuid @map("calendar_id")
+  effectiveAt DateTime @db.Timestamptz(6) @map("effective_at")
+  retiredAt DateTime? @db.Timestamptz(6) @map("retired_at")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([priority, kind, revision], map: "sla_policies_uq_1")
+  @@index([calendarId], map: "sla_policies_ix_1")
+  relBusinessCalendar1 BusinessCalendar? @relation("SlaPolicy_1", fields: [calendarId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "sla_policies_fk_1")
+  relatedSlaObjective2 SlaObjective[] @relation("SlaObjective_2")
+  @@map("sla_policies")
+}
+
+/// Objetivo versionado; historial de cumplimiento e incumplimiento
+model SlaObjective {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  policyId String @db.Uuid @map("policy_id")
+  kind SlaKind
+  revision Int
+  cycle Int @default(1)
+  startedAt DateTime @db.Timestamptz(6) @map("started_at")
+  dueAt DateTime @db.Timestamptz(6) @map("due_at")
+  metAt DateTime? @db.Timestamptz(6) @map("met_at")
+  breachedAt DateTime? @db.Timestamptz(6) @map("breached_at")
+  supersededAt DateTime? @db.Timestamptz(6) @map("superseded_at")
+  cancelledAt DateTime? @db.Timestamptz(6) @map("cancelled_at")
+  reason String?
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([complaintId, kind, cycle, revision], map: "sla_objectives_uq_1")
+  @@unique([complaintId, id], map: "sla_objectives_uq_2")
+  @@index([complaintId, kind], map: "sla_objectives_ix_1")
+  @@index([policyId], map: "sla_objectives_ix_2")
+  relComplaint1 Complaint @relation("SlaObjective_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "sla_objectives_fk_1")
+  relSlaPolicy2 SlaPolicy @relation("SlaObjective_2", fields: [policyId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "sla_objectives_fk_2")
+  relatedSlaEvent1 SlaEvent[] @relation("SlaEvent_1")
+  relatedAlert2 Alert[] @relation("Alert_2")
+  @@map("sla_objectives")
+}
+
+/// Historia de cálculo, incumplimiento y alertas
+model SlaEvent {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  objectiveId String @db.Uuid @map("objective_id")
+  eventType String @map("event_type")
+  reason String?
+  actorId String? @db.Uuid @map("actor_id")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@index([objectiveId, createdAt], map: "sla_events_ix_1")
+  @@index([actorId], map: "sla_events_ix_2")
+  relSlaObjective1 SlaObjective @relation("SlaEvent_1", fields: [objectiveId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "sla_events_fk_1")
+  relUser2 User? @relation("SlaEvent_2", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "sla_events_fk_2")
+  @@map("sla_events")
+}
+
+/// OTP HMAC temporal, nunca en claro
+model VerificationChallenge {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String? @db.Uuid @map("complaint_id")
+  purpose SessionKind
+  destinationLookup Bytes @map("destination_lookup")
+  codeHmac Bytes @map("code_hmac")
+  expiresAt DateTime @db.Timestamptz(6) @map("expires_at")
+  attempts Int @default(0)
+  maxAttempts Int @map("max_attempts") @default(5)
+  consumedAt DateTime? @db.Timestamptz(6) @map("consumed_at")
+  invalidatedAt DateTime? @db.Timestamptz(6) @map("invalidated_at")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@index([destinationLookup, createdAt], map: "verification_challenges_ix_1")
+  @@index([expiresAt], map: "verification_challenges_ix_2")
+  @@index([complaintId], map: "verification_challenges_ix_3")
+  relComplaint1 Complaint? @relation("VerificationChallenge_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "verification_challenges_fk_1")
+  @@map("verification_challenges")
+}
+
+/// Sesión opaca revocable de usuario o portal
+model Session {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  kind SessionKind
+  tokenHash Bytes @map("token_hash")
+  userId String? @db.Uuid @map("user_id")
+  complaintId String? @db.Uuid @map("complaint_id")
+  destinationLookup Bytes? @map("destination_lookup")
+  authzVersion Int? @map("authz_version")
+  mfaAt DateTime? @db.Timestamptz(6) @map("mfa_at")
+  expiresAt DateTime @db.Timestamptz(6) @map("expires_at")
+  idleExpiresAt DateTime @db.Timestamptz(6) @map("idle_expires_at")
+  revokedAt DateTime? @db.Timestamptz(6) @map("revoked_at")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([tokenHash], map: "sessions_uq_1")
+  @@index([userId, revokedAt], map: "sessions_ix_1")
+  @@index([expiresAt], map: "sessions_ix_2")
+  @@index([complaintId], map: "sessions_ix_3")
+  relUser1 User? @relation("Session_1", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "sessions_fk_1")
+  relComplaint2 Complaint? @relation("Session_2", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "sessions_fk_2")
+  relatedAttachment2 Attachment[] @relation("Attachment_2")
+  consumedComplaintId String? @db.Uuid @map("consumed_complaint_id") @unique(map: "sessions_consumed_complaint_uq")
+  consumedAt DateTime? @db.Timestamptz(6) @map("consumed_at")
+  consumedComplaint Complaint? @relation("ConsumedRegistration", fields: [consumedComplaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "sessions_consumed_complaint_fk")
+  @@map("sessions")
+}
+
+/// Evento de auditoría append-only; sin contenido clínico
+model AuditEvent {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String? @db.Uuid @map("complaint_id")
+  actorKind ActorKind @map("actor_kind")
+  actorId String? @db.Uuid @map("actor_id")
+  externalActorRef String? @map("external_actor_ref")
+  action String
+  entityType String @map("entity_type")
+  entityId String? @db.Uuid @map("entity_id")
+  correlationId String @db.Uuid @map("correlation_id")
+  metadata Json @db.JsonB
+  outcome String
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@index([complaintId, createdAt, id], map: "audit_events_ix_1")
+  @@index([actorId, createdAt], map: "audit_events_ix_2")
+  @@index([correlationId], map: "audit_events_ix_3")
+  relComplaint1 Complaint? @relation("AuditEvent_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "audit_events_fk_1")
+  relUser2 User? @relation("AuditEvent_2", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "audit_events_fk_2")
+  @@map("audit_events")
+}
+
+/// Evento de dominio persistido con el agregado
+model OutboxEvent {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String? @db.Uuid @map("complaint_id")
+  eventType String @map("event_type")
+  dedupeKey String @map("dedupe_key")
+  payload Json @db.JsonB
+  dispatchedAt DateTime? @db.Timestamptz(6) @map("dispatched_at")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([dedupeKey], map: "outbox_events_uq_1")
+  @@index([complaintId], map: "outbox_events_ix_1")
+  relComplaint1 Complaint? @relation("OutboxEvent_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "outbox_events_fk_1")
+  relatedJob1 Job[] @relation("Job_1")
+  @@map("outbox_events")
+}
+
+/// Trabajo durable con lease y reintentos
+model Job {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  outboxEventId String? @db.Uuid @map("outbox_event_id")
+  kind String
+  dedupeKey String @map("dedupe_key")
+  payload Json @db.JsonB
+  secretCipher Bytes? @map("secret_cipher")
+  secretExpiresAt DateTime? @db.Timestamptz(6) @map("secret_expires_at")
+  status JobStatus @default(PENDIENTE)
+  availableAt DateTime @db.Timestamptz(6) @map("available_at") @default(now())
+  leaseUntil DateTime? @db.Timestamptz(6) @map("lease_until")
+  leaseToken String? @db.Uuid @map("lease_token")
+  attempts Int @default(0)
+  maxAttempts Int @map("max_attempts") @default(5)
+  lastErrorCode String? @map("last_error_code")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([dedupeKey], map: "jobs_uq_1")
+  @@index([outboxEventId], map: "jobs_ix_1")
+  relOutboxEvent1 OutboxEvent? @relation("Job_1", fields: [outboxEventId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "jobs_fk_1")
+  relatedNotificationAttempt1 NotificationAttempt[] @relation("NotificationAttempt_1")
+  @@map("jobs")
+}
+
+/// Intentos y resultados de entrega; sin cuerpo del email
+model NotificationAttempt {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  jobId String @db.Uuid @map("job_id")
+  attempt Int
+  status DeliveryStatus
+  providerRef String? @map("provider_ref")
+  errorCode String? @map("error_code")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@index([jobId, attempt], map: "notification_attempts_ix_1")
+  relJob1 Job @relation("NotificationAttempt_1", fields: [jobId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "notification_attempts_fk_1")
+  @@map("notification_attempts")
+}
+
+/// Alerta durable y confirmación humana
+model Alert {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  objectiveId String? @db.Uuid @map("objective_id")
+  kind String
+  dedupeKey String @map("dedupe_key")
+  ackDueAt DateTime? @db.Timestamptz(6) @map("ack_due_at")
+  acknowledgedAt DateTime? @db.Timestamptz(6) @map("acknowledged_at")
+  acknowledgedById String? @db.Uuid @map("acknowledged_by_id")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([dedupeKey], map: "alerts_uq_1")
+  @@index([complaintId, acknowledgedAt], map: "alerts_ix_1")
+  @@index([complaintId, objectiveId], map: "alerts_ix_2")
+  @@index([acknowledgedById], map: "alerts_ix_3")
+  relComplaint1 Complaint @relation("Alert_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "alerts_fk_1")
+  relSlaObjective2 SlaObjective? @relation("Alert_2", fields: [complaintId, objectiveId], references: [complaintId, id], onDelete: Restrict, onUpdate: Restrict, map: "alerts_fk_2")
+  relUser3 User? @relation("Alert_3", fields: [acknowledgedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "alerts_fk_3")
+  @@map("alerts")
+}
+
+/// Reintento seguro por ámbito autenticado y operación
+model IdempotencyKey {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  scopeHash Bytes @map("scope_hash")
+  operation String
+  keyHash Bytes @map("key_hash")
+  requestHash Bytes @map("request_hash")
+  complaintId String? @db.Uuid @map("complaint_id")
+  responseCode Int? @map("response_code")
+  expiresAt DateTime @db.Timestamptz(6) @map("expires_at")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@unique([scopeHash, operation, keyHash], map: "idempotency_keys_uq_1")
+  @@index([expiresAt], map: "idempotency_keys_ix_1")
+  @@index([complaintId], map: "idempotency_keys_ix_2")
+  relComplaint1 Complaint? @relation("IdempotencyKey_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "idempotency_keys_fk_1")
+  resultType String? @map("result_type")
+  resultId String? @db.Uuid @map("result_id")
+  resultVersion Int? @map("result_version")
+  @@map("idempotency_keys")
+}

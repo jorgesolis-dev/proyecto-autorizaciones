@@ -1,0 +1,32 @@
+{
+  "name": "@nexo/database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate deploy",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "7.0.0",
+    "@prisma/adapter-pg": "7.0.0",
+    "pg": "8.16.3",
+    "@nexo/config": "workspace:*"
+  },
+  "devDependencies": {
+    "prisma": "7.0.0",
+    "@types/pg": "8.15.5",
+    "dotenv": "17.2.1"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  }
+}
