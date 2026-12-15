@@ -1,6 +1,6 @@
 # Nexo Salud — Sprint 8 / Gate P0
 
-**v0.8.10-local**. Base GitHub `main` en `7275006c8932a7be6737da2f0812193e61d89e07` (v0.8.9). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+**v0.8.11-local**. Base GitHub `main` en `e1d5b35524d56fe6eb3feca29d2d4a8d737b2d8a` (v0.8.10). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
@@ -128,3 +128,7 @@ CI v0.8.8 49598702438: 6/6 jobs y 14/14 E2E aprobados, incluida segunda autentic
 CI v0.8.9 [49613563678](https://github.com/jorgesolis-dev/proyecto-autorizaciones/actions/runs/49613563678) aprobó 6/6 jobs y 14/14 E2E, incluido axe/reflow de pantalla institucional autenticada. Candidato S3 [49613563729](https://github.com/jorgesolis-dev/proyecto-autorizaciones/actions/runs/49613563729) aprobó compilación, importación, auditoría, arranque, ACL, ClamAV, 14/14 E2E y restore. Se promueve `@aws-sdk/client-s3@3.1190.0` y el adaptador ReceiptStorage del artefacto 16913824814; lock auténtico sin nueva resolución. MinIO sigue siendo el servidor privado local, mismos buckets, claves y credenciales. No se envían objetos a AWS. Auditoría: 29 avisos (25 moderados, 4 bajos, 0 altos/críticos), cinco eliminados sin nuevos IDs. El workflow anterior pasa a verificar el SDK fijado, sin regenerar dependencias; quality mantiene el gate de almacenamiento. Ver [evidencia](docs/evidence/v0.8.10/s3-promotion.json).
 
 Gate P0 cerrado: faltan cobertura especializada de P0, accesibilidad manual y de pantallas restantes, evaluación de avisos residuales, imágenes/licencias, recuperación coordinada, PITR/RPO/RTO y aceptación institucional. No P1 ni producción. El incremento requiere su propio CI.
+
+## Cierre P0 v0.8.11
+
+CI v0.8.10 y verificación S3 aprobados (14/14 E2E cada uno). Se amplían pruebas de bandeja/detalle autenticados y denegación especializada; ensayo de restauración coordinada BD/objetos limpios solo en CI aislado. Ver [backlog](docs/backlog/estado-sprint8.md) y [riesgos residuales](docs/security/p0-residual-v0810.md). No P1 ni producción.

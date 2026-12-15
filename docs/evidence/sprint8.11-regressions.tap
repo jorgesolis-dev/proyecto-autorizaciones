@@ -1,0 +1,144 @@
+TAP version 13
+# Subtest: complete reports without high or critical findings pass
+ok 1 - complete reports without high or critical findings pass
+  ---
+  duration_ms: 6.95207
+  type: 'test'
+  ...
+# Subtest: high and critical findings block even if the audit exit code is zero
+ok 2 - high and critical findings block even if the audit exit code is zero
+  ---
+  duration_ms: 1.623393
+  type: 'test'
+  ...
+# Subtest: command errors and empty failed reports block
+ok 3 - command errors and empty failed reports block
+  ---
+  duration_ms: 1.502561
+  type: 'test'
+  ...
+# Subtest: malformed, missing, inconsistent and muted reports block
+ok 4 - malformed, missing, inconsistent and muted reports block
+  ---
+  duration_ms: 0.522761
+  type: 'test'
+  ...
+# Subtest: all five storage findings removed and no new findings passes candidate audit
+ok 5 - all five storage findings removed and no new findings passes candidate audit
+  ---
+  duration_ms: 1.510347
+  type: 'test'
+  ...
+# Subtest: existing storage findings block candidate even below high severity
+ok 6 - existing storage findings block candidate even below high severity
+  ---
+  duration_ms: 0.33868
+  type: 'test'
+  ...
+# Subtest: new advisories or malformed baseline block candidate
+ok 7 - new advisories or malformed baseline block candidate
+  ---
+  duration_ms: 0.526987
+  type: 'test'
+  ...
+# Subtest: all targeted CLI advisories removed and no new IDs
+ok 8 - all targeted CLI advisories removed and no new IDs
+  ---
+  duration_ms: 3.61478
+  type: 'test'
+  ...
+# Subtest: residual target or new finding blocks even below high severity
+ok 9 - residual target or new finding blocks even below high severity
+  ---
+  duration_ms: 1.937647
+  type: 'test'
+  ...
+# Subtest: high severity and incomplete baseline block
+ok 10 - high severity and incomplete baseline block
+  ---
+  duration_ms: 0.856733
+  type: 'test'
+  ...
+# Subtest: synthetic realm explicitly configures the algorithm used by the enrollment test
+ok 11 - synthetic realm explicitly configures the algorithm used by the enrollment test
+  ---
+  duration_ms: 5.157194
+  type: 'test'
+  ...
+# Subtest: affected patient existence grant is column scoped and ciphertext is denied
+ok 12 - affected patient existence grant is column scoped and ciphertext is denied
+  ---
+  duration_ms: 3.182703
+  type: 'test'
+  ...
+# Subtest: real role test is wired into clean, upgrade and integration gates
+ok 13 - real role test is wired into clean, upgrade and integration gates
+  ---
+  duration_ms: 3.509224
+  type: 'test'
+  ...
+# Subtest: Keycloak client keeps basic claims and achieved ACR without bypassing MFA
+ok 14 - Keycloak client keeps basic claims and achieved ACR without bypassing MFA
+  ---
+  duration_ms: 4.453747
+  type: 'test'
+  ...
+# Subtest: restored linked bytes match the restored DB manifest
+ok 15 - restored linked bytes match the restored DB manifest
+  ---
+  duration_ms: 73.441741
+  type: 'test'
+  ...
+# Subtest: missing object and same-length corruption fail closed
+ok 16 - missing object and same-length corruption fail closed
+  ---
+  duration_ms: 62.910444
+  type: 'test'
+  ...
+# Subtest: invalid path, hash, size, empty or truncated manifest fail closed
+ok 17 - invalid path, hash, size, empty or truncated manifest fail closed
+  ---
+  duration_ms: 146.042473
+  type: 'test'
+  ...
+# Subtest: verifier and coordinator reject non-ephemeral execution
+ok 18 - verifier and coordinator reject non-ephemeral execution
+  ---
+  duration_ms: 25.003495
+  type: 'test'
+  ...
+# (node:3306) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: only definite rollback codes and structured adapter conflicts are accepted
+ok 19 - only definite rollback codes and structured adapter conflicts are accepted
+  ---
+  duration_ms: 7.688116
+  type: 'test'
+  ...
+# Subtest: retry restarts complete work and returns the successful result
+ok 20 - retry restarts complete work and returns the successful result
+  ---
+  duration_ms: 21.670751
+  type: 'test'
+  ...
+# Subtest: retry is bounded and preserves unknown errors
+ok 21 - retry is bounded and preserves unknown errors
+  ---
+  duration_ms: 65.578709
+  type: 'test'
+  ...
+# Subtest: external side effects can disable automatic replay
+ok 22 - external side effects can disable automatic replay
+  ---
+  duration_ms: 0.582258
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 776.195925

@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ "${CI:-}" == true && "${NEXO_P0_EPHEMERAL:-}" == yes ]] || { echo 'Requires isolated CI database'; exit 1; }
-# No active writers: DB-only job, synthetic fixture. No dumps leave the container.
-docker compose exec -T postgres sh -eu <<'SH'
+# No active writers: DB-only or explicitly quiesced integration job. No dumps leave the container.
+mode=${1:-database-only}
+[[ "$mode" == database-only || "$mode" == clean-manifest ]] || exit 2
+docker compose exec -T postgres sh -eu -s -- "$mode" <<'SH'
+mode=$1
+# Manifest is private temporary input for the storage restore; diagnostics remain on stderr.
+exec 3>&1
+if [ "$mode" = clean-manifest ]; then exec 1>&2; fi
 umask 077
 work=$(mktemp -d)
 db="nexo_gate_restore_$(basename "$work" | tr -cd 'a-zA-Z0-9' | tr 'A-Z' 'a-z')"
@@ -42,4 +48,8 @@ cmp -s "$work/source.sequences" "$work/restored.sequences" || { echo 'Restore se
 echo "Compared $(wc -l < "$work/source.tables") public tables, effective table/column privileges and sequence state"
 [ "$(psql -U postgres -XAt -d "$db" -c "SELECT NOT has_table_privilege('nexo_api','audit_events','UPDATE') AND NOT has_table_privilege('nexo_worker','audit_events','DELETE')")" = t ]
 echo "Synthetic database backup/restore and ACL verification passed in $(($(date +%s)-start)) seconds"
+if [ "$mode" = clean-manifest ]; then
+  # All linked clean attachments must exist, including restricted ones. No names or ciphertext exported.
+  psql -U postgres -XAt -v ON_ERROR_STOP=1 -d "$db" -c "SELECT storage_key || '|' || size_bytes::text || '|' || coalesce(encode(sha256,'hex'),'') FROM public.attachments WHERE complaint_id IS NOT NULL AND scan_status='LIMPIO' ORDER BY storage_key" >&3
+fi
 SH

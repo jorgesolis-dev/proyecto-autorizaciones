@@ -61,7 +61,7 @@ jobs:
       - name: Install exact resolved dependencies
         run: pnpm install --frozen-lockfile
       - name: Validate contract and compile
-        run: pnpm check:ci && node --experimental-strip-types --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs scripts/check-storage-candidate.test.mjs scripts/transaction-retry.test.mjs
+        run: pnpm check:ci && node --experimental-strip-types --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs scripts/check-storage-candidate.test.mjs scripts/transaction-retry.test.mjs scripts/restore-links.test.mjs scripts/check-tooling-candidate.test.mjs
       - name: Dependency audit (high or critical)
         if: success() || failure()
         run: |
@@ -155,6 +155,11 @@ jobs:
       - name: Restore synthetic clean objects into isolated bucket
         if: always() && steps.stack.outcome == 'success'
         run: docker compose run --rm --no-deps -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/restore-drill.sh
+      - name: Coordinated restore of restored DB and linked clean objects
+        if: success()
+        env:
+          NEXO_P0_EPHEMERAL: 'yes'
+        run: bash scripts/p0-coordinated-restore.sh
       - name: Logs on failure
         if: failure()
         run: if [ -f .env ]; then docker compose logs --no-color --tail=100; fi

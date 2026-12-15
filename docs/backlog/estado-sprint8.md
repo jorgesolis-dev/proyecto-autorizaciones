@@ -79,3 +79,13 @@ P0 cerrado; P1 y producción bloqueados. Solo datos sintéticos.
 - Q03 In Progress: axe/reflow anónimo y pantalla institucional autenticada aprobados; resto de pantallas, revisión manual, WCAG/UAT pendientes.
 
 P0 cerrado; P1 y producción bloqueados.
+
+## v0.8.11
+
+- Q01 In Progress: v0.8.10 14/14 E2E en ambos pipelines, SDK verificado. Añadir denegación de nueve recursos especializados tras pérdida de ámbito; faltan flujos positivos completos de derivación, representación, aprobación y cierre normal/crítico.
+- Q02 In Progress: 29 avisos residuales con rutas y rangos; sin nuevos cambios de dependencias. Restore coordinado con escritores detenidos y hash/tamaño de adjuntos limpios vinculados desde BD restaurada, pendiente CI. Faltan Keycloak, claves, cuarentena, restauración del servicio, PITR, SBOM e imágenes; objetivos RPO/RTO y aceptación pendientes.
+- Q03 In Progress: axe/reflow de inicio autenticado y tres vistas anónimas aprobados; ampliar a bandeja/detalle con teclado, pendiente CI. Accesibilidad manual y UAT siguen pendientes.
+
+Gate P0 cerrado; P1 y producción bloqueados.
+
+Q02: primer candidato CLI de 19 avisos (Hono/Valibot/mysql2), sin cambios de lock principal y pendiente de CI.

@@ -1,0 +1,458 @@
+{
+  "commit": "e1d5b35524d56fe6eb3feca29d2d4a8d737b2d8a",
+  "run": 49622508895,
+  "s3_run": 49622508830,
+  "audit_artifact": 16919475767,
+  "artifact_sha256": "0870f83434143a5f0771bf326c203e03169bfb952a9447fbd3cd710cb0d4a651",
+  "quality_job": 152821534321,
+  "integration_job": 152823387583,
+  "s3_job": 152821357112,
+  "jobs_passed": 6,
+  "e2e_each": 14,
+  "unit_and_regression": 84,
+  "database_tables_restored_each": 49,
+  "counts": {
+    "info": 0,
+    "low": 4,
+    "moderate": 25,
+    "high": 0,
+    "critical": 0
+  },
+  "advisories": [
+    {
+      "id": "1116281",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "patched": ">=1.19.13",
+      "url": "https://github.com/advisories/GHSA-92pp-h63x-v22m",
+      "findings": [
+        {
+          "version": "1.19.10",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>@hono/node-server"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1119389",
+      "package": "turbo",
+      "severity": "low",
+      "patched": ">=2.9.14",
+      "url": "https://github.com/advisories/GHSA-3qcw-2rhx-2726",
+      "findings": [
+        {
+          "version": "2.5.8",
+          "paths": [
+            ".>turbo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1121861",
+      "package": "turbo",
+      "severity": "moderate",
+      "patched": ">=2.9.14",
+      "url": "https://github.com/advisories/GHSA-hcf7-66rw-9f5r",
+      "findings": [
+        {
+          "version": "2.5.8",
+          "paths": [
+            ".>turbo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1123528",
+      "package": "@babel/core",
+      "severity": "low",
+      "patched": ">=7.29.6",
+      "url": "https://github.com/advisories/GHSA-4x5r-pxfx-6jf8",
+      "findings": [
+        {
+          "version": "7.28.5",
+          "paths": [
+            "apps__backoffice>@vitejs/plugin-react>@babel/core"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1124005",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.12.27",
+      "url": "https://github.com/advisories/GHSA-xgm2-5f3f-mvvc",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1124009",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.12.27",
+      "url": "https://github.com/advisories/GHSA-hvrm-45r6-mjfj",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1124010",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.12.27",
+      "url": "https://github.com/advisories/GHSA-w62v-xxxg-mg59",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1124298",
+      "package": "valibot",
+      "severity": "moderate",
+      "patched": ">=1.4.2",
+      "url": "https://github.com/advisories/GHSA-5qjj-4xww-7phc",
+      "findings": [
+        {
+          "version": "1.2.0",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>valibot"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1130733",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.12.34",
+      "url": "https://github.com/advisories/GHSA-8j4g-w8fx-2239",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1138771",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.12.34",
+      "url": "https://github.com/advisories/GHSA-f23p-vx2j-j53r",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1138772",
+      "package": "hono",
+      "severity": "low",
+      "patched": ">=4.12.34",
+      "url": "https://github.com/advisories/GHSA-79qm-7rj5-m7r9",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1138773",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.12.34",
+      "url": "https://github.com/advisories/GHSA-54fx-42gc-7vw4",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1139322",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "patched": ">=1.19.15",
+      "url": "https://github.com/advisories/GHSA-frvp-7c67-39w9",
+      "findings": [
+        {
+          "version": "1.19.10",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>@hono/node-server"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1158532",
+      "package": "mysql2",
+      "severity": "moderate",
+      "patched": ">=3.23.1",
+      "url": "https://github.com/advisories/GHSA-rgwj-5xj2-c3m3",
+      "findings": [
+        {
+          "version": "3.22.0",
+          "paths": [
+            "packages__database>prisma>mysql2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1193729",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.13.5",
+      "url": "https://github.com/advisories/GHSA-gqvv-2mrq-wpjv",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1193730",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.13.5",
+      "url": "https://github.com/advisories/GHSA-g6gw-c38x-mqfc",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1193731",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.13.5",
+      "url": "https://github.com/advisories/GHSA-crvj-82cr-hjcx",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1240640",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.13.7",
+      "url": "https://github.com/advisories/GHSA-hxh3-vqpv-xpqv",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1242595",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.13.11",
+      "url": "https://github.com/advisories/GHSA-5r4p-p66f-jhc7",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1243661",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "patched": ">=2.1.3",
+      "url": "https://github.com/advisories/GHSA-rmxm-3fg6-px4f",
+      "findings": [
+        {
+          "version": "1.19.10",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>@hono/node-server"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1244623",
+      "package": "minimatch",
+      "severity": "moderate",
+      "patched": ">=11.0.1",
+      "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+      "findings": [
+        {
+          "version": "9.0.9",
+          "paths": [
+            ".>typescript-eslint>@typescript-eslint/typescript-estree>minimatch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1246357",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "patched": ">=1.19.18",
+      "url": "https://github.com/advisories/GHSA-jpvv-r467-5p4w",
+      "findings": [
+        {
+          "version": "1.19.10",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>@hono/node-server"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1246368",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.13.16",
+      "url": "https://github.com/advisories/GHSA-4m76-xfj5-7975",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1246369",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.13.16",
+      "url": "https://github.com/advisories/GHSA-h7mg-cq63-vhpq",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1246373",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.13.16",
+      "url": "https://github.com/advisories/GHSA-46wx-v44x-9hh2",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1246374",
+      "package": "hono",
+      "severity": "moderate",
+      "patched": ">=4.13.16",
+      "url": "https://github.com/advisories/GHSA-4h7h-rv7c-7m2v",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1250776",
+      "package": "hono",
+      "severity": "low",
+      "patched": ">=4.13.16",
+      "url": "https://github.com/advisories/GHSA-3gg2-335m-rxc6",
+      "findings": [
+        {
+          "version": "4.12.25",
+          "paths": [
+            "packages__database>prisma>@prisma/dev>hono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1251034",
+      "package": "minimatch",
+      "severity": "moderate",
+      "patched": ">=11.0.8",
+      "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+      "findings": [
+        {
+          "version": "9.0.9",
+          "paths": [
+            ".>typescript-eslint>@typescript-eslint/typescript-estree>minimatch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1251594",
+      "package": "glob",
+      "severity": "moderate",
+      "patched": ">=14.0.6",
+      "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+      "findings": [
+        {
+          "version": "7.2.3",
+          "paths": [
+            ".>@redocly/cli>glob"
+          ]
+        }
+      ]
+    }
+  ]
+}

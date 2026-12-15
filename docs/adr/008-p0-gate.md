@@ -49,3 +49,9 @@ CI principal v0.8.8 49598702438 success, 14/14 E2E y reautenticación real, ambo
 ### v0.8.10
 
 Promover únicamente los cambios del artefacto 16913824814 del CI 49613563729 asociado al commit 7275006c8932a7be6737da2f0812193e61d89e07. SDK S3 3.1190.0 probado contra MinIO privado, sin migración de objetos ni cambios de endpoint/buckets. Lock auténtico, no resolver nuevamente. Ambos pipelines aprobaron 14 E2E; el candidato eliminó cinco avisos sin introducir otros. Cambiar workflow aislado a verificación del SDK promovido con instalación frozen, gate de auditoría, importación, stack, ACL, ClamAV, E2E y restore. Se conserva el template histórico del candidato como evidencia, no como fuente activa. El CI principal mantiene la evaluación estricta de storage. No se aprueba P0 ni producción por esta promoción: faltan riesgos residuales, cobertura especializada, accesibilidad completa, recuperación coordinada y aceptación institucional.
+
+### v0.8.11
+
+CI 49622508895 y verificación S3 49622508830 aprobaron con el lock promovido. No cambiar dependencias sin un candidato verificado. Restauración coordinada parcial: detener portal, backoffice, API y worker en CI descartable, restaurar BD en nueva base con manifest de metadatos de adjuntos limpios vinculados, restaurar bucket limpio privado separado y contrastar tamaño/SHA-256 de cada referencia. Rechazar manifiesto vacío, rutas inválidas, objeto ausente o bytes distintos. No exportar claves, dumps o datos reales; no equivale a PITR, recuperación de Keycloak/claves/cuarentena o arranque restaurado. Ampliar pruebas autenticadas axe/reflow y teclado a bandeja/detalle y denegación especializada tras cambio de sensibilidad. No P1.
+
+Primer lote aislado CLI (19 avisos objetivo): Hono/Valibot/mysql2 dentro de major; comprobar resolución, auditoría, migraciones clean/upgrade, E2E y restore coordinado. No promover sin evidencia real.

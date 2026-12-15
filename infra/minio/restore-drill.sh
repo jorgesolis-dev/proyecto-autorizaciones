@@ -9,6 +9,12 @@ cleanup(){ if [ "$created" = 1 ]; then mc rb --force "local/$bucket" >/dev/null;
 trap cleanup EXIT
 mc alias set local http://minio:9000 local-root "$MINIO_ROOT_PASSWORD" >/dev/null
 mkdir "$work/original" "$work/restored"
+mode=${1:-objects-only}
+case "$mode" in
+  objects-only) ;;
+  linked) cat > "$work/links"; [ -s "$work/links" ] || exit 1 ;;
+  *) exit 2 ;;
+esac
 start=$(date +%s)
 mc mirror --quiet local/nexo-clean "$work/original"
 # Do not pass on an empty fixture. E2E intake must create a clean object.
@@ -19,4 +25,7 @@ mc anonymous set none "local/$bucket"
 mc mirror --quiet "$work/original" "local/$bucket"
 mc mirror --quiet "local/$bucket" "$work/restored"
 diff -qr "$work/original" "$work/restored" >/dev/null
+if [ "$mode" = linked ]; then
+  /bin/sh /policies/verify-restored-links.sh "$work/restored" "$work/links"
+fi
 echo "Synthetic clean object backup/restore passed in $(($(date +%s)-start)) seconds"
