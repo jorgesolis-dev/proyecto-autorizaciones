@@ -16,7 +16,13 @@ jobs:
       - uses: pnpm/action-setup@v4
       - name: Resolve and validate one lock candidate
         run: |
-          if [ -f pnpm-lock.yaml ]; then pnpm install --lockfile-only --frozen-lockfile; else pnpm install --lockfile-only --no-frozen-lockfile; fi
+          if [ -f pnpm-lock.yaml ]; then
+            pnpm install --lockfile-only --frozen-lockfile
+          else
+            # Seed from the authentic previous artifact; resolve changed pins once.
+            cp docs/evidence/v0.8.1/pnpm-lock.yaml pnpm-lock.yaml
+            pnpm install --lockfile-only --no-frozen-lockfile
+          fi
           test -s pnpm-lock.yaml
           sha256sum pnpm-lock.yaml
       - uses: actions/upload-artifact@v4
@@ -39,9 +45,9 @@ jobs:
       - name: Initialize private buckets and verify ACL and object restore
         run: |
           docker compose up -d --no-build --pull never minio
-          docker compose run --rm --no-deps --no-build storage-init
-          docker compose run --rm --no-deps --no-build -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/storage-gate.sh
-          docker compose run --rm --no-deps --no-build -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/restore-drill.sh
+          docker compose run --rm --no-deps --pull never storage-init
+          docker compose run --rm --no-deps --pull never -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/storage-gate.sh
+          docker compose run --rm --no-deps --pull never -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/restore-drill.sh
       - name: Cleanup storage fixtures
         if: always()
         run: if [ -f .env ]; then docker compose down -v; fi
@@ -63,7 +69,16 @@ jobs:
         run: pnpm check:ci
       - name: Dependency audit (high or critical)
         if: success() || failure()
-        run: pnpm audit --audit-level high
+        run: |
+          # Keep the complete machine-readable audit, without suppressing any severity.
+          pnpm audit --audit-level high --json > dependency-audit.json
+      - name: Preserve audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit
+          path: dependency-audit.json
+          if-no-files-found: warn
       - name: Secret scan
         if: always()
         uses: gitleaks/gitleaks-action@v2

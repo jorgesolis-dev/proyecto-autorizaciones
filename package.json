@@ -1,7 +1,7 @@
 {
   "name": "nexo-salud",
   "private": true,
-  "version": "0.8.1",
+  "version": "0.8.2",
   "packageManager": "pnpm@10.18.3",
   "engines": {
     "node": ">=22.12 <23",
@@ -28,13 +28,25 @@
     "typescript-eslint": "8.42.0",
     "@types/node": "22.15.3",
     "@redocly/cli": "^1.34.0",
-    "@playwright/test": "1.55.0",
+    "@playwright/test": "1.55.1",
     "@axe-core/playwright": "^4.10.2"
   },
   "pnpm": {
     "overrides": {
       "multer": "2.5.0",
-      "@babel/core": "7.28.5"
+      "@babel/core": "7.28.5",
+      "@prisma/dev>hono": "4.12.25",
+      "@prisma/dev>@hono/node-server": "1.19.10",
+      "@prisma/dev>valibot": "1.2.0",
+      "@prisma/config>effect": "3.22.1",
+      "@prisma/config>deepmerge-ts": "8.0.2",
+      "lodash@<4.18.0": "4.18.1",
+      "prisma>mysql2": "3.22.0",
+      "@redocly/respect-core>@faker-js/faker": "10.5.0",
+      "query-string>decode-uri-component": "0.5.1",
+      "@nestjs/core>path-to-regexp": "8.4.0",
+      "@nestjs/platform-express>path-to-regexp": "8.4.0",
+      "express-rate-limit>ip-address": "10.3.1"
     }
   }
 }

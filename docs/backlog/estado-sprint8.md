@@ -11,3 +11,7 @@ Sin P1. Gate cerrado: no existe evidencia completa de 59 operaciones P0, E2E nor
 ## v0.8.1 — estabilización
 
 Q01–Q03 permanecen In Progress. Resolver Babel y verificar el lock candidato; ejecutar calidad, BD limpia/upgrade, ACL y restore de almacenamiento, E2E y accesibilidad. La ejecución S08 falló antes de cualquiera de esos controles. No iniciar P1.
+
+## v0.8.2
+
+Q01–Q03: In Progress. CI v0.8.1 aprobó compilación y suites BD, pero auditoría y almacenamiento fallaron; E2E omitido. Nueva resolución y auditoría, Gitleaks, ACL, restore de objetos, E2E y UAT pendientes. P1 bloqueado.

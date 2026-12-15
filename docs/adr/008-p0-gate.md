@@ -9,3 +9,7 @@ Estado: candidato, no aprobado para producción. Base S07 ef724e974b7cd77626afe7
 ### v0.8.1
 
 CI 49572902900 falló en resolución de Babel. Se fija provisionalmente core 7.28.5 (rama 7 compatible con Vite), sin forzar helpers fuera del rango del core. Resolver una sola vez, instalar desde lock congelado y auditar; no aceptar versiones vulnerables por conveniencia. El job storage verifica build, ACL e integridad/restore de fixtures aunque npm falle. Limpieza condicionada a la existencia de .env; claves aleatorias para OIDC/receipt en CI. No cambia el contrato, migraciones ni política de autorización.
+
+### v0.8.2
+
+Se conserva el lock auténtico v0.8.1 como evidencia y semilla, no como lock actual; los manifiestos cambian por auditoría. Overrides acotados al padre cuando es posible, con versiones candidatas según rangos corregidos de la auditoría. deepmerge-ts y Faker cambian de major: validar Prisma y Redocly antes de aprobar. Sin excluir CVEs ni rebajar severidad. Compose run usa `--pull never` con las imágenes ya construidas; la construcción fue aprobada en v0.8.1, ACL/restore aún no. Gitleaks activo sin allowlist global. No P1.

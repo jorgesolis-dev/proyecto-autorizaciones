@@ -1,6 +1,6 @@
 # Nexo Salud — Sprint 8 / Gate P0
 
-**v0.8.1-local**. Base GitHub `main` en `5dd725aebe0e5f4ce2eb1d2c06096845c3049725` (Sprint 8). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+**v0.8.2-local**. Base GitHub `main` en `3ac7ba917b1261209bea0d897f82312583e386ca` (v0.8.1). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
@@ -74,7 +74,7 @@ pnpm test:e2e # Compose y realm frescos
 docker compose run --rm --no-deps migrate bash -c 'psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/intake.sql -f packages/database/tests/operations.sql -f packages/database/tests/communications.sql -f packages/database/tests/closure.sql'
 ```
 
-No existe lockfile auténtico: generar en CI y revisar. Validaciones efectivas y pendientes: [docs/VALIDACION.md](docs/VALIDACION.md), [evidencia TAP S08](docs/evidence/sprint8-node-tests.tap). [Backlog actualizado](docs/backlog/estado-sprint8.md). No marcar Done ni operar en producción hasta superar gates y aprobar las políticas institucionales.
+Lock auténtico v0.8.1 archivado en `docs/evidence/v0.8.1/pnpm-lock.yaml`; el candidato v0.8.2 debe regenerarse con los cambios de seguridad y revisarse antes de promoverse a la raíz. Validaciones efectivas y pendientes: [docs/VALIDACION.md](docs/VALIDACION.md), [evidencia TAP S08](docs/evidence/sprint8-node-tests.tap). [Backlog actualizado](docs/backlog/estado-sprint8.md). No marcar Done ni operar en producción hasta superar gates y aprobar las políticas institucionales.
 
 ## Gate P0 — S08
 
@@ -83,3 +83,7 @@ Consultar [VALIDACION](docs/VALIDACION.md) y [estado Q01–Q03](docs/backlog/est
 ### Estabilización v0.8.1
 
 CI S08 falló resolviendo Babel antes de compilar. Se fija temporalmente `@babel/core@7.28.5`; un job resuelve un único lock candidato, y calidad/BD/integración instalan con `--frozen-lockfile` desde ese artefacto. El job storage es independiente de npm. No se aprueba el gate hasta verificar el lock, la auditoría y todas las integraciones. Ver [validación](docs/VALIDACION.md).
+
+### Estabilización v0.8.2
+
+CI v0.8.1 confirmó build, tests, migraciones limpia/upgrade y restore de PostgreSQL. MinIO se construyó desde las fuentes fijadas; el comando `compose run --no-build` falló antes de inicializar buckets. Se reemplaza por `--pull never` después de construir las imágenes. Se ajustan dependencias directas y overrides acotados según la auditoría (incluidos dos saltos mayores transitivos que requieren verificar compatibilidad). El lock auténtico anterior se conserva como evidencia y semilla, no como lock vigente. Revisar el nuevo artefacto, auditoría, ACL, restore de objetos y E2E. Gitleaks sigue activo; se eliminan el placeholder de RECEIPT_KEY, el valor literal de idempotencia sintético y la representación de hashes confundida con claves. Gate P0 cerrado, P1 bloqueado.

@@ -1,0 +1,4 @@
+1a88b5f7b6478fcbf5078f7f17276f6d374a11680d04d64790df566d63453163  packages/database/prisma/migrations/202612140002_foundations/migration.sql
+289282dfa89762d722b070be933d819e5c676ef378c5cffcd5234a1f422eb9e4  docs/api/openapi.yaml
+36a4cbd4b71297d05e156e24cbc088c396b0d21dd130e09acf5beb1d85361951  docs/api/operation-permissions.json
+8e37537ac47dc02105df0a8619e11bc7da6af5b16ea91f7c68ee1c68ae9cd8f7  docs/evidence/v0.8.1/pnpm-lock.yaml

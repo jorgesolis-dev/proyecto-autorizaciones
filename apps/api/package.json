@@ -1,6 +1,6 @@
 {
   "name": "@nexo/api",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,7 +21,7 @@
     "class-validator": "0.14.2",
     "class-transformer": "0.5.1",
     "helmet": "8.1.0",
-    "express-rate-limit": "8.0.1",
+    "express-rate-limit": "8.0.2",
     "jose": "6.3.1",
     "@nexo/database": "workspace:*",
     "multer": "2.5.0"
