@@ -1,0 +1,31 @@
+TAP version 13
+ok 1 - complete reports without high or critical findings pass
+ok 2 - high and critical findings block even if the audit exit code is zero
+ok 3 - command errors and empty failed reports block
+ok 4 - malformed, missing, inconsistent and muted reports block
+ok 5 - all five storage findings removed and no new findings passes candidate audit
+ok 6 - existing storage findings block candidate even below high severity
+ok 7 - new advisories or malformed baseline block candidate
+ok 8 - all targeted CLI advisories removed and no new IDs
+ok 9 - residual target or new finding blocks even below high severity
+ok 10 - high severity and incomplete baseline block
+ok 11 - synthetic realm explicitly configures the algorithm used by the enrollment test
+ok 12 - affected patient existence grant is column scoped and ciphertext is denied
+ok 13 - real role test is wired into clean, upgrade and integration gates
+ok 14 - Keycloak client keeps basic claims and achieved ACR without bypassing MFA
+ok 15 - restored linked bytes match the restored DB manifest
+ok 16 - missing object and same-length corruption fail closed
+ok 17 - invalid path, hash, size, empty or truncated manifest fail closed
+ok 18 - verifier and coordinator reject non-ephemeral execution
+ok 19 - only definite rollback codes and structured adapter conflicts are accepted
+ok 20 - retry restarts complete work and returns the successful result
+ok 21 - retry is bounded and preserves unknown errors
+ok 22 - external side effects can disable automatic replay
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0

@@ -1,6 +1,6 @@
 # Nexo Salud — Sprint 8 / Gate P0
 
-**v0.8.11-local**. Base GitHub `main` en `e1d5b35524d56fe6eb3feca29d2d4a8d737b2d8a` (v0.8.10). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+**v0.8.12-local**. Base GitHub `main` en `3c0e313b94b766d54916d35cee8e2817516014ac` (v0.8.11). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
@@ -132,3 +132,7 @@ Gate P0 cerrado: faltan cobertura especializada de P0, accesibilidad manual y de
 ## Cierre P0 v0.8.11
 
 CI v0.8.10 y verificación S3 aprobados (14/14 E2E cada uno). Se amplían pruebas de bandeja/detalle autenticados y denegación especializada; ensayo de restauración coordinada BD/objetos limpios solo en CI aislado. Ver [backlog](docs/backlog/estado-sprint8.md) y [riesgos residuales](docs/security/p0-residual-v0810.md). No P1 ni producción.
+
+## Estabilización P0 v0.8.12
+
+Los tres CI v0.8.11 finalizaron 13/14 E2E; el fallo común es reflow del detalle autenticado a 320 px, no un fallo de SDK ni del CLI demostrado. Se limita el ancho intrínseco de contenedores, controles y leyendas; se permite envolver encabezados e identificadores sin ocultar contenido. La prueba conserva el límite de ancho y axe, con diagnóstico geométrico sanitizado. El restore coordinado se ejecuta tras intento de E2E sobre stack sano aunque falle el navegador, y rechaza ausencia de fixtures. Candidato CLI 49626437931: 10 avisos (8 moderados, 2 bajos), sin nuevos ni altos/críticos; migraciones reales aprobadas, E2E fallido. Se conserva su patch auténtico y se repite la resolución exacta en checkout aislado; lock principal sin cambios. Ver evidencia `docs/evidence/v0.8.11/ci-review.json`. Gate P0 cerrado; sin P1 ni producción.

@@ -1,0 +1,93 @@
+{
+  "base_commit": "3c0e313b94b766d54916d35cee8e2817516014ac",
+  "run_id": 49626437931,
+  "artifact_id": 16919424602,
+  "artifact_sha256": "5da816183f1b5f71e316dbd05a9e868ecfdde6075a0a105c24859ad70b172f06",
+  "patch_sha256": "b043359ff40de601a2c07ad37dbfdbaae3bc8b2482734bcc88c2f7a154b8d46a",
+  "candidate_lock_sha256": "36c84e28646cd069ea31e58431524ac076a99faa922d5393116691eb23dc482e",
+  "audit": {
+    "info": 0,
+    "low": 2,
+    "moderate": 8,
+    "high": 0,
+    "critical": 0
+  },
+  "advisories": [
+    {
+      "id": "1116281",
+      "package": "@hono/node-server",
+      "severity": "moderate"
+    },
+    {
+      "id": "1119389",
+      "package": "turbo",
+      "severity": "low"
+    },
+    {
+      "id": "1121861",
+      "package": "turbo",
+      "severity": "moderate"
+    },
+    {
+      "id": "1123528",
+      "package": "@babel/core",
+      "severity": "low"
+    },
+    {
+      "id": "1139322",
+      "package": "@hono/node-server",
+      "severity": "moderate"
+    },
+    {
+      "id": "1243661",
+      "package": "@hono/node-server",
+      "severity": "moderate"
+    },
+    {
+      "id": "1244623",
+      "package": "minimatch",
+      "severity": "moderate"
+    },
+    {
+      "id": "1246357",
+      "package": "@hono/node-server",
+      "severity": "moderate"
+    },
+    {
+      "id": "1251034",
+      "package": "minimatch",
+      "severity": "moderate"
+    },
+    {
+      "id": "1251594",
+      "package": "glob",
+      "severity": "moderate"
+    }
+  ],
+  "promoted": false,
+  "ci": {
+    "main": {
+      "run": 49626437888,
+      "jobs_passed": 5,
+      "jobs_total": 6,
+      "e2e_passed": 13,
+      "e2e_total": 14,
+      "coordinated_restore": "skipped"
+    },
+    "tooling": {
+      "run": 49626437931,
+      "audit": "success",
+      "migrations": "success",
+      "e2e_passed": 13,
+      "e2e_total": 14,
+      "coordinated_restore": "not reached"
+    },
+    "storage": {
+      "run": 49626438083,
+      "e2e_passed": 13,
+      "e2e_total": 14,
+      "restore": "success"
+    }
+  },
+  "common_failure": "detail document scrollWidth exceeds viewport at 320 CSS px; failing E2E identity.spec.ts line 30, before specialized denial and reauthentication"
+}

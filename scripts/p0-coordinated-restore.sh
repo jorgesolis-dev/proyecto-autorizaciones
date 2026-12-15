@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-# Executed only after successful E2E. Stop all application writers before both backups.
+# Executed after attempted E2E on a healthy isolated stack. Missing linked fixtures fail closed. Stop all application writers before both backups.
 # Stack stays stopped until CI cleanup; no live/production recovery is authorized.
 docker compose stop portal backoffice api worker
 for service in portal backoffice api worker; do

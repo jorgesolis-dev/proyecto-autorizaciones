@@ -151,12 +151,13 @@ jobs:
       - name: ClamAV real integration
         run: docker compose run --rm --no-deps -e CHECK_REAL_CLAMAV=1 worker node --test apps/worker/tests/clam.integration.test.mjs
       - name: Browser tests
+        id: browser
         run: pnpm exec playwright install --with-deps chromium && pnpm test:e2e
       - name: Restore synthetic clean objects into isolated bucket
         if: always() && steps.stack.outcome == 'success'
         run: docker compose run --rm --no-deps -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/restore-drill.sh
       - name: Coordinated restore of restored DB and linked clean objects
-        if: success()
+        if: always() && !cancelled() && steps.stack.outcome == 'success' && (steps.browser.outcome == 'success' || steps.browser.outcome == 'failure')
         env:
           NEXO_P0_EPHEMERAL: 'yes'
         run: bash scripts/p0-coordinated-restore.sh

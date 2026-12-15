@@ -2,3 +2,13 @@
 
 /* P0 reflow and native controls. Keep the existing focus indicator. */
 textarea{width:100%;max-width:100%;min-height:96px;padding:8px;border:1px solid var(--border);border-radius:8px;font:inherit;color:#172d35;background:white;resize:vertical}button:not(.button){min-height:44px;font:inherit;max-width:100%;overflow-wrap:anywhere}input[type=checkbox],input[type=radio]{width:1.25rem;height:1.25rem;min-height:0;accent-color:var(--primary);margin-inline-end:.5rem}fieldset{min-width:0;max-width:100%}input[type=file]{max-width:100%;overflow:hidden}main p,main li,main dd,main a{overflow-wrap:anywhere} .card{min-width:0}
+
+/* P0 detail reflow: preserve text, native controls and focus; no page overflow masking. */
+.complaint-detail{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+.complaint-detail :where(section,article,form,fieldset,div,ul,ol,dl){min-inline-size:0;max-inline-size:100%}
+.complaint-detail :where(h1,h2,h3,h4,legend,label,button,dt,dd){overflow-wrap:anywhere;white-space:normal}
+.complaint-detail fieldset{inline-size:100%;margin-inline:0;min-inline-size:0;max-inline-size:100%}
+.complaint-detail legend{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+.complaint-detail :where(input,select,textarea,button){min-inline-size:0;max-inline-size:100%}
+.complaint-detail input:not([type=checkbox]):not([type=radio]),.complaint-detail select,.complaint-detail textarea{inline-size:100%}
+@media(max-width:480px){.complaint-detail{padding:12px}.complaint-detail fieldset{padding-inline:8px}.complaint-detail :where(ul,ol){padding-inline-start:1.25rem}}

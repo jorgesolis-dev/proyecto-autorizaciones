@@ -89,3 +89,11 @@ P0 cerrado; P1 y producción bloqueados.
 Gate P0 cerrado; P1 y producción bloqueados.
 
 Q02: primer candidato CLI de 19 avisos (Hono/Valibot/mysql2), sin cambios de lock principal y pendiente de CI.
+
+## v0.8.12
+
+- Q01 In Progress: 13/14 E2E en los tres CI v0.8.11. Denegación especializada no alcanzada; repetir sin reducir aserciones.
+- Q02 In Progress: 29 avisos vigentes. Candidato CLI 10 avisos, auditoría y SQL aprobados, E2E fallido; no promover. Repetir patch exacto. Restore coordinado omitido por fallo E2E; desacoplarlo cuando stack sano y E2E intentado; fail closed ante ausencia de fixtures. Falta recuperación de Keycloak/claves, PITR, imágenes/licencias y aceptación.
+- Q03 In Progress: bandeja supera reflow, detalle falla a 320 px. Corrección CSS y diagnóstico sin ocultar contenido; pendiente navegador real, accesibilidad manual y UAT.
+
+Gate P0 cerrado; P1 y producción bloqueados.

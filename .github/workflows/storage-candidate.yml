@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/storage-candidate.yml', 'packages/backend/src/receipt-storage.ts', 'packages/backend/package.json', 'pnpm-lock.yaml']
+    paths: ['.github/workflows/storage-candidate.yml', 'packages/backend/src/receipt-storage.ts', 'packages/backend/package.json', 'pnpm-lock.yaml', 'packages/ui/src/styles.css', 'apps/backoffice/src/Queue.tsx', 'tests/e2e/identity.spec.ts']
 permissions:
   contents: read
 jobs:
