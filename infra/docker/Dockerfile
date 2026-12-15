@@ -3,6 +3,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && npm install --global pnpm@10.18.3
 WORKDIR /workspace
 COPY . .
-RUN if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install --no-frozen-lockfile; fi
+RUN pnpm install --frozen-lockfile
 RUN pnpm build
 # Local-only image: includes dev tooling for migrations and CI. Not a production image.

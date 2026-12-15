@@ -1,6 +1,6 @@
 # Nexo Salud — Sprint 8 / Gate P0
 
-**v0.8.2-local**. Base GitHub `main` en `3ac7ba917b1261209bea0d897f82312583e386ca` (v0.8.1). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+**v0.8.3-local**. Base GitHub `main` en `99f56db0fe19c9255782f68b6464f303878f81ee` (v0.8.2). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
@@ -65,20 +65,21 @@ Los adjuntos limpios se copian desde `preflight/` a `case/<id>/<attachmentId>` c
 
 ```bash
 corepack enable
-pnpm install --no-frozen-lockfile
+pnpm install --frozen-lockfile
 pnpm check:static
 pnpm check:ci
-pnpm audit --audit-level high
+status=0; pnpm audit --audit-level high --json > dependency-audit.json || status=$?
+node scripts/check-audit.mjs dependency-audit.json "$status"
 pnpm exec playwright install chromium
 pnpm test:e2e # Compose y realm frescos
 docker compose run --rm --no-deps migrate bash -c 'psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/intake.sql -f packages/database/tests/operations.sql -f packages/database/tests/communications.sql -f packages/database/tests/closure.sql'
 ```
 
-Lock auténtico v0.8.1 archivado en `docs/evidence/v0.8.1/pnpm-lock.yaml`; el candidato v0.8.2 debe regenerarse con los cambios de seguridad y revisarse antes de promoverse a la raíz. Validaciones efectivas y pendientes: [docs/VALIDACION.md](docs/VALIDACION.md), [evidencia TAP S08](docs/evidence/sprint8-node-tests.tap). [Backlog actualizado](docs/backlog/estado-sprint8.md). No marcar Done ni operar en producción hasta superar gates y aprobar las políticas institucionales.
+Lock auténtico v0.8.2 promovido a `pnpm-lock.yaml` sin modificaciones de bytes; los manifiestos mantienen las mismas dependencias y overrides. Validaciones efectivas y pendientes: [docs/VALIDACION.md](docs/VALIDACION.md), [evidencia TAP S08](docs/evidence/sprint8-node-tests.tap). [Backlog actualizado](docs/backlog/estado-sprint8.md). No marcar Done ni operar en producción hasta superar gates y aprobar las políticas institucionales.
 
 ## Gate P0 — S08
 
-Consultar [VALIDACION](docs/VALIDACION.md) y [estado Q01–Q03](docs/backlog/estado-sprint8.md). CI ejecuta un job de BD independiente (limpio y upgrade S06), restauración de BD y objetos, E2E y axe. El lockfile candidato se genera en CI; no versionar uno ficticio. No avanzar a P1 ni producción mientras existan gates sin aprobar.
+Consultar [VALIDACION](docs/VALIDACION.md) y [estado Q01–Q03](docs/backlog/estado-sprint8.md). CI ejecuta un job de BD independiente (limpio y upgrade S06), restauración de BD y objetos, E2E y axe. CI valida el lockfile versionado en modo frozen; no se permite resolver dependencias nuevas silenciosamente. No avanzar a P1 ni producción mientras existan gates sin aprobar.
 
 ### Estabilización v0.8.1
 
@@ -87,3 +88,7 @@ CI S08 falló resolviendo Babel antes de compilar. Se fija temporalmente `@babel
 ### Estabilización v0.8.2
 
 CI v0.8.1 confirmó build, tests, migraciones limpia/upgrade y restore de PostgreSQL. MinIO se construyó desde las fuentes fijadas; el comando `compose run --no-build` falló antes de inicializar buckets. Se reemplaza por `--pull never` después de construir las imágenes. Se ajustan dependencias directas y overrides acotados según la auditoría (incluidos dos saltos mayores transitivos que requieren verificar compatibilidad). El lock auténtico anterior se conserva como evidencia y semilla, no como lock vigente. Revisar el nuevo artefacto, auditoría, ACL, restore de objetos y E2E. Gitleaks sigue activo; se eliminan el placeholder de RECEIPT_KEY, el valor literal de idempotencia sintético y la representación de hashes confundida con claves. Gate P0 cerrado, P1 bloqueado.
+
+### Estabilización v0.8.3
+
+CI v0.8.2 (49575981086): compilación, tests, BD limpia/upgrade, MinIO ACL/restore, Gitleaks, worker y ClamAV real aprobados. E2E no se inició: Playwright 1.55.1 no soporta Ubuntu 26.04. El job integration se fija en ubuntu-24.04. El audit JSON auténtico contiene 5 low, 37 moderate, 0 high y 0 critical; pnpm devolvió 1. Se valida el informe completo contra el umbral preexistente high/critical, sin ocultar severidades ni ignorar fallos de red o formato; riesgo residual pendiente de triage y aprobación. Lockfile recuperado sin cambiar dependencias, Docker y CI solo frozen. Gate P0 cerrado; no P1.

@@ -14,16 +14,11 @@ jobs:
         with:
           node-version-file: .nvmrc
       - uses: pnpm/action-setup@v4
-      - name: Resolve and validate one lock candidate
+      - name: Validate committed authentic lockfile
         run: |
-          if [ -f pnpm-lock.yaml ]; then
-            pnpm install --lockfile-only --frozen-lockfile
-          else
-            # Seed from the authentic previous artifact; resolve changed pins once.
-            cp docs/evidence/v0.8.1/pnpm-lock.yaml pnpm-lock.yaml
-            pnpm install --lockfile-only --no-frozen-lockfile
-          fi
           test -s pnpm-lock.yaml
+          pnpm install --lockfile-only --frozen-lockfile
+          git diff --exit-code -- pnpm-lock.yaml
           sha256sum pnpm-lock.yaml
       - uses: actions/upload-artifact@v4
         with:
@@ -66,12 +61,14 @@ jobs:
       - name: Install exact resolved dependencies
         run: pnpm install --frozen-lockfile
       - name: Validate contract and compile
-        run: pnpm check:ci
+        run: pnpm check:ci && node --test scripts/check-audit.test.mjs
       - name: Dependency audit (high or critical)
         if: success() || failure()
         run: |
-          # Keep the complete machine-readable audit, without suppressing any severity.
-          pnpm audit --audit-level high --json > dependency-audit.json
+          # Keep all severities. Fail closed on errors or incomplete reports.
+          status=0
+          pnpm audit --audit-level high --json > dependency-audit.json || status=$?
+          node scripts/check-audit.mjs dependency-audit.json "$status"
       - name: Preserve audit report
         if: always()
         uses: actions/upload-artifact@v4
@@ -118,7 +115,8 @@ jobs:
         run: if [ -f .env ]; then docker compose down -v; fi
   integration:
     needs: [resolve, storage]
-    runs-on: ubuntu-latest
+    # Playwright 1.55.1 supports Ubuntu 24.04; not Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -136,6 +134,7 @@ jobs:
           docker compose build --pull minio storage-init
           docker image inspect nexo-minio:source-9e49d5e nexo-mc:source-7394ce0 --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}'
       - name: Start isolated local stack
+        id: stack
         run: docker compose up -d --build --wait --wait-timeout 600
       - name: Database invariants and permissions
         run: |
@@ -152,6 +151,7 @@ jobs:
       - name: Browser tests
         run: pnpm exec playwright install --with-deps chromium && pnpm test:e2e
       - name: Restore synthetic clean objects into isolated bucket
+        if: always() && steps.stack.outcome == 'success'
         run: docker compose run --rm --no-deps -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/restore-drill.sh
       - name: Logs on failure
         if: failure()

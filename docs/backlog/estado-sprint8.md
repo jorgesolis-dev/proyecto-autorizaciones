@@ -15,3 +15,11 @@ Q01–Q03 permanecen In Progress. Resolver Babel y verificar el lock candidato; 
 ## v0.8.2
 
 Q01–Q03: In Progress. CI v0.8.1 aprobó compilación y suites BD, pero auditoría y almacenamiento fallaron; E2E omitido. Nueva resolución y auditoría, Gitleaks, ACL, restore de objetos, E2E y UAT pendientes. P1 bloqueado.
+
+## v0.8.3
+
+- Q01 In Progress: build, suites SQL, worker y ClamAV aprobados en CI v0.8.2. E2E no iniciado por runner incompatible; validar ubuntu-24.04, repetir pruebas normal/crítico, aislamiento y concurrencia HTTP.
+- Q02 In Progress: lock auténtico v0.8.2 promovido; Gitleaks, ACL y restore sintético BD/objetos aprobados en el CI anterior. Audit 0 altas/críticas, 37 moderadas y 5 bajas: evaluar umbral explícitamente sin mutear hallazgos; triage residual, imágenes, backups coordinados, PITR, RPO/RTO y aceptación pendientes.
+- Q03 In Progress: pruebas de navegador/axe todavía no ejecutadas; UAT, accesibilidad manual y simulacro de alerta crítica pendientes.
+
+Gate P0 cerrado; Sprint 9/P1 bloqueado. Sin datos reales.

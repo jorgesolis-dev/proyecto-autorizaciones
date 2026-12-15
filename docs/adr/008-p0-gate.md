@@ -13,3 +13,7 @@ CI 49572902900 falló en resolución de Babel. Se fija provisionalmente core 7.2
 ### v0.8.2
 
 Se conserva el lock auténtico v0.8.1 como evidencia y semilla, no como lock actual; los manifiestos cambian por auditoría. Overrides acotados al padre cuando es posible, con versiones candidatas según rangos corregidos de la auditoría. deepmerge-ts y Faker cambian de major: validar Prisma y Redocly antes de aprobar. Sin excluir CVEs ni rebajar severidad. Compose run usa `--pull never` con las imágenes ya construidas; la construcción fue aprobada en v0.8.1, ACL/restore aún no. Gitleaks activo sin allowlist global. No P1.
+
+### v0.8.3
+
+CI 49575981086 aprobó build, Gitleaks, PostgreSQL, MinIO ACL/restore, worker y ClamAV; audit JSON devolvió 1 con 0 altas/críticas y 42 hallazgos menores, E2E bloqueado por Ubuntu 26.04. Promover el lock exacto autenticado por digest del artefacto, exigir frozen también en Docker. Mantener el umbral high/critical de Q02 mediante evaluación fail-closed del informe completo; conservar todos los hallazgos para triage, no introducir allowlist ni omitir severidades. Fijar runner integration a Ubuntu 24.04 compatible con Playwright 1.55.1. Mantener restauración tras fallo de navegador si stack arrancó. No aprobar P0 ni avanzar P1 hasta verificar el nuevo CI, los escenarios restantes y la aceptación institucional.
