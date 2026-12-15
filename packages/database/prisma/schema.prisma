@@ -885,6 +885,7 @@ model VerificationChallenge {
   purpose SessionKind
   destinationLookup Bytes @map("destination_lookup")
   codeHmac Bytes @map("code_hmac")
+  deliveryCipher Bytes? @map("delivery_cipher")
   expiresAt DateTime @db.Timestamptz(6) @map("expires_at")
   attempts Int @default(0)
   maxAttempts Int @map("max_attempts") @default(5)
@@ -1051,4 +1052,13 @@ model OidcTransaction {
   expiresAt DateTime @db.Timestamptz(6) @map("expires_at")
   @@index([expiresAt], map: "oidc_transactions_expiry")
   @@map("oidc_transactions")
+}
+
+model OtpRequest {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  scopeHash Bytes @map("scope_hash")
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  @@index([scopeHash,createdAt],map: "otp_requests_scope_time")
+  @@index([createdAt],map: "otp_requests_time")
+  @@map("otp_requests")
 }

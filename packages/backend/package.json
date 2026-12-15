@@ -1,6 +1,6 @@
 {
   "name": "@nexo/backend",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +14,8 @@
     "@nexo/database": "workspace:*",
     "@nestjs/common": "11.1.6",
     "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.2"
+    "rxjs": "7.8.2",
+    "minio": "8.0.5"
   },
   "devDependencies": {},
   "main": "./dist/index.js",

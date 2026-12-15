@@ -1,3 +1,5 @@
+import {ExternalController,ExternalService} from './external.js';
+import {ComplaintsController} from './complaints.js';
 import { IdentityController, IdentityService } from './identity.js';
 import { Controller, Get, Module, ServiceUnavailableException } from '@nestjs/common';
 import { DatabaseService, CatalogService } from '@nexo/backend';
@@ -12,5 +14,5 @@ class PublicController {
   constructor(private readonly catalogs:CatalogService){}
   @Get('catalogs') async list(){try{return await this.catalogs.list();}catch{throw new ServiceUnavailableException();}}
 }
-@Module({controllers:[HealthController,PublicController,IdentityController],providers:[DatabaseService,CatalogService,IdentityService]})
+@Module({controllers:[HealthController,PublicController,IdentityController,ExternalController,ComplaintsController],providers:[DatabaseService,CatalogService,IdentityService,ExternalService]})
 export class AppModule {}

@@ -1,11 +1,36 @@
 name: nexo-foundations
 x-app: &app
-  image: nexo-sprint2:local
+  image: nexo-sprint3:local
   build:
     context: .
     dockerfile: infra/docker/Dockerfile
   restart: 'no'
 services:
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: ['server','/data','--console-address',':9001']
+    environment:
+      MINIO_ROOT_USER: local-root
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?local MinIO root password required}
+    volumes: ['miniodata:/data']
+  storage-init:
+    image: minio/mc:RELEASE.2025-04-16T18-13-26Z
+    depends_on:
+      minio: {condition: service_started}
+    environment:
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_API_SECRET: ${MINIO_API_SECRET:?configure API storage secret}
+      MINIO_WORKER_SECRET: ${MINIO_WORKER_SECRET:?configure worker storage secret}
+    volumes: ['./infra/minio:/policies:ro']
+    entrypoint: ['/bin/sh','/policies/init.sh']
+  clamav:
+    image: clamav/clamav:1.4
+    volumes: ['clamdata:/var/lib/clamav']
+    healthcheck:
+      test: ['CMD-SHELL','clamdscan --ping 1 >/dev/null 2>&1']
+      interval: 10s
+      timeout: 10s
+      retries: 30
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
     command: ['start-dev','--import-realm','--hostname=http://keycloak.localhost:8080','--hostname-backchannel-dynamic=true']
@@ -47,6 +72,7 @@ services:
       NEXO_ENV: local
       ADMIN_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/nexo
       MIGRATION_DATABASE_URL: postgresql://nexo_migrator:${MIGRATOR_PASSWORD:?configure MIGRATOR_PASSWORD}@postgres:5432/nexo
+      RECEIPT_KEY: ${RECEIPT_KEY:?configure local receipt key}
       MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD}
       API_DB_PASSWORD: ${API_DB_PASSWORD:?configure API_DB_PASSWORD}
       WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD:?configure WORKER_DB_PASSWORD}
@@ -57,7 +83,11 @@ services:
     depends_on:
       migrate: {condition: service_completed_successfully}
       keycloak: {condition: service_healthy}
+      storage-init: {condition: service_completed_successfully}
     environment:
+      RECEIPT_KEY: ${RECEIPT_KEY:?configure local receipt key}
+      MINIO_ACCESS_KEY: nexo-api
+      MINIO_SECRET_KEY: ${MINIO_API_SECRET}
       OIDC_SESSION_KEY: ${OIDC_SESSION_KEY:?configure local OIDC key}
       OIDC_CLIENT_SECRET: local-demo-bff-not-for-production
       NEXO_ENV: local
@@ -75,8 +105,13 @@ services:
     depends_on:
       migrate: {condition: service_completed_successfully}
       mailpit: {condition: service_started}
+      storage-init: {condition: service_completed_successfully}
+      clamav: {condition: service_healthy}
     environment:
       NEXO_ENV: local
+      RECEIPT_KEY: ${RECEIPT_KEY:?configure local receipt key}
+      MINIO_ACCESS_KEY: nexo-worker
+      MINIO_SECRET_KEY: ${MINIO_WORKER_SECRET}
       DATABASE_URL: postgresql://nexo_worker:${WORKER_DB_PASSWORD}@postgres:5432/nexo
       WORKER_PORT: '3001'
     command: ['pnpm','--filter','@nexo/worker','start']
@@ -114,3 +149,5 @@ services:
 volumes:
   pgdata:
   keycloakdata:
+  miniodata:
+  clamdata:

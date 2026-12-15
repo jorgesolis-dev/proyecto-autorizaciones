@@ -1,0 +1,1 @@
+{"Rules":[{"ID":"expire-quarantine","Status":"Enabled","Filter":{"Prefix":"preflight/"},"Expiration":{"Days":1}}]}

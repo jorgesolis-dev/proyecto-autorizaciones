@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
-import { DatabaseService, backoffSeconds } from '@nexo/backend';
+import { DatabaseService, backoffSeconds,receiptKey,unseal,normalizeEmail,OTP,ReceiptStorage,scan,sha,safeEqual,actualMedia } from '@nexo/backend';
 import nodemailer from 'nodemailer';
 type Job={id:string;kind:string;payload:unknown;lease_token:string;attempts:number;max_attempts:number};
 const smtp=nodemailer.createTransport({host:'mailpit',port:1025,secure:false,ignoreTLS:true,connectionTimeout:4000,greetingTimeout:4000,socketTimeout:8000});
@@ -31,16 +31,34 @@ export class JobProcessor implements OnModuleInit, OnModuleDestroy{
  async recover(){await this.db.client.$transaction(async tx=>{
   const rows=await tx.$queryRaw<{id:string;kind:string;attempts:number;max_attempts:number}[]>`SELECT id,kind,attempts,max_attempts FROM jobs WHERE status='EJECUTANDO' AND lease_until<=now() ORDER BY lease_until,id LIMIT 50 FOR UPDATE SKIP LOCKED`;
   for(const row of rows){
-   if(row.kind==='notification.generic')await tx.$executeRaw`INSERT INTO notification_attempts(job_id,attempt,status,error_code) VALUES (${row.id}::uuid,${row.attempts},'ERROR','LEASE_EXPIRED') ON CONFLICT(job_id,attempt) DO NOTHING`;
+   if(['notification.generic','external.otp'].includes(row.kind))await tx.$executeRaw`INSERT INTO notification_attempts(job_id,attempt,status,error_code) VALUES (${row.id}::uuid,${row.attempts},'ERROR','LEASE_EXPIRED') ON CONFLICT(job_id,attempt) DO NOTHING`;
    await tx.$executeRaw`UPDATE jobs SET status=(CASE WHEN attempts>=max_attempts THEN 'FALLIDO' ELSE 'PENDIENTE' END)::job_status,available_at=now()+(${backoffSeconds(row.attempts)}*interval '1 second'),lease_until=NULL,lease_token=NULL,last_error_code='LEASE_EXPIRED',secret_cipher=CASE WHEN attempts>=max_attempts THEN NULL ELSE secret_cipher END,secret_expires_at=CASE WHEN attempts>=max_attempts THEN NULL ELSE secret_expires_at END WHERE id=${row.id}::uuid`;
+   if(row.kind==='attachment.scan'&&row.attempts>=row.max_attempts)await tx.$executeRaw`UPDATE attachments SET scan_status='ERROR',scanned_at=now() WHERE scan_status='CUARENTENA' AND id::text=(SELECT payload->>'attachmentId' FROM jobs WHERE id=${row.id}::uuid)`;
   }
  });}
  async claim(){return (await this.db.client.$queryRaw<Job[]>`WITH picked AS (SELECT id FROM jobs WHERE status='PENDIENTE' AND available_at<=now() AND attempts<max_attempts ORDER BY available_at,id LIMIT 1 FOR UPDATE SKIP LOCKED) UPDATE jobs j SET status='EJECUTANDO',attempts=j.attempts+1,lease_until=now()+interval '2 minutes',lease_token=gen_random_uuid() FROM picked WHERE j.id=picked.id RETURNING j.id,j.kind,j.payload,j.lease_token,j.attempts,j.max_attempts`)[0];}
  async finish(job:Job,success:boolean,mail:boolean,error:string|null,permanent=false){await this.db.client.$transaction(async tx=>{
   const count=await tx.$executeRaw`UPDATE jobs SET status=(CASE WHEN ${success} THEN 'COMPLETADO' WHEN ${permanent} OR attempts>=max_attempts THEN 'FALLIDO' ELSE 'PENDIENTE' END)::job_status,available_at=now()+(${backoffSeconds(job.attempts)}*interval '1 second'),lease_until=NULL,lease_token=NULL,last_error_code=${error},secret_cipher=CASE WHEN ${success} OR ${permanent} OR attempts>=max_attempts THEN NULL ELSE secret_cipher END,secret_expires_at=CASE WHEN ${success} OR ${permanent} OR attempts>=max_attempts THEN NULL ELSE secret_expires_at END WHERE id=${job.id}::uuid AND lease_token=${job.lease_token}::uuid AND status='EJECUTANDO' AND lease_until>now()`;
+  if(count===1&&job.kind==='attachment.scan'&&!success&&(permanent||job.attempts>=job.max_attempts)){const p=job.payload as {attachmentId?:string};if(p?.attachmentId&&UUID.test(p.attachmentId))await tx.$executeRaw`UPDATE attachments SET scan_status='ERROR',scanned_at=now() WHERE id=${p.attachmentId}::uuid AND scan_status='CUARENTENA'`;}
   if(count===1&&mail)await tx.$executeRaw`INSERT INTO notification_attempts(job_id,attempt,status,error_code) VALUES (${job.id}::uuid,${job.attempts},${success?'ACEPTADO':'ERROR'}::delivery_status,${error})`;
  });}
- async tick(){await this.dispatch();await this.recover();const job=await this.claim();if(job){let result:'DONE'|'MAIL'|'INVALID';try{result=await deliver(job);}catch{await this.finish(job,false,job.kind==='notification.generic','DELIVERY_FAILED');this.lastSuccess=Date.now();return;}
-   await this.finish(job,result!=='INVALID',job.kind==='notification.generic',result==='INVALID'?'INVALID_HANDLER_OR_PAYLOAD':null,result==='INVALID');
+ async receipt(job:Job):Promise<'DONE'|'MAIL'|'INVALID'> {
+  const p=job.payload;if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==1)return 'INVALID';
+  if(job.kind==='external.otp'&&'challengeId' in p&&typeof p.challengeId==='string'&&UUID.test(p.challengeId)){
+   const id=p.challengeId;const c=(await this.db.client.$queryRaw<{delivery_cipher:Uint8Array}[]>`SELECT delivery_cipher FROM verification_challenges WHERE id=${id}::uuid AND delivery_cipher IS NOT NULL AND consumed_at IS NULL AND invalidated_at IS NULL AND expires_at>now()`)[0];if(!c)return 'DONE';
+   const envelope=JSON.parse(unseal(receiptKey(),'otp-delivery',id,c.delivery_cipher)) as {email:unknown;code:unknown};const email=normalizeEmail(envelope.email);if(!email||typeof envelope.code!=='string'||!OTP.test(envelope.code))return 'INVALID';
+   const result=await smtp.sendMail({from:'notificaciones@example.invalid',to:email,subject:'Código de verificación Nexo Salud (demo)',text:'Código: '+envelope.code+'\nVálido durante 10 minutos desde la solicitud. No lo compartas.',messageId:`<nexo-${job.id}@example.invalid>`});if(result.accepted.length!==1)throw Error('SMTP_NOT_ACCEPTED');
+   await this.db.client.$executeRaw`UPDATE verification_challenges SET delivery_cipher=NULL WHERE id=${id}::uuid AND EXISTS(SELECT 1 FROM jobs WHERE id=${job.id}::uuid AND lease_token=${job.lease_token}::uuid AND lease_until>now() AND status='EJECUTANDO')`;return 'MAIL';
+  }
+  if(job.kind==='attachment.scan'&&'attachmentId' in p&&typeof p.attachmentId==='string'&&UUID.test(p.attachmentId)){
+   const id=p.attachmentId;const a=(await this.db.client.$queryRaw<{storage_key:string;size_bytes:bigint;sha256:Uint8Array;media_type:string;scan_status:string}[]>`SELECT storage_key,size_bytes,sha256,media_type,scan_status FROM attachments WHERE id=${id}::uuid`)[0];if(!a||a.scan_status!=='CUARENTENA')return 'DONE';
+   const storage=new ReceiptStorage(),data=await storage.get('nexo-quarantine',a.storage_key);let verdict:'LIMPIO'|'RECHAZADO'='RECHAZADO';if(BigInt(data.length)===a.size_bytes&&a.sha256&&safeEqual(sha(data),a.sha256)&&actualMedia(data)===a.media_type)verdict=await scan(data);
+   if(verdict==='LIMPIO')await storage.put('nexo-clean',a.storage_key,data);
+   const changed=await this.db.client.$executeRaw`UPDATE attachments SET scan_status=${verdict}::scan_status,scanned_at=now() WHERE id=${id}::uuid AND scan_status='CUARENTENA' AND EXISTS(SELECT 1 FROM jobs WHERE id=${job.id}::uuid AND lease_token=${job.lease_token}::uuid AND status='EJECUTANDO' AND lease_until>now())`;
+   if(changed===1)await storage.remove('nexo-quarantine',a.storage_key).catch(()=>{});return 'DONE';
+  }return 'INVALID';
+ }
+ async tick(){await this.db.client.$executeRaw`UPDATE verification_challenges SET delivery_cipher=NULL WHERE delivery_cipher IS NOT NULL AND expires_at<=now()`;await this.db.client.$executeRaw`DELETE FROM otp_requests WHERE created_at<now()-interval '24 hours'`;await this.dispatch();await this.recover();const job=await this.claim();if(job){let result:'DONE'|'MAIL'|'INVALID';try{result=await (['external.otp','attachment.scan'].includes(job.kind)?this.receipt(job):deliver(job));}catch{await this.finish(job,false,['notification.generic','external.otp'].includes(job.kind),'DELIVERY_FAILED');this.lastSuccess=Date.now();return;}
+   await this.finish(job,result!=='INVALID',result==='MAIL'||job.kind==='notification.generic',result==='INVALID'?'INVALID_HANDLER_OR_PAYLOAD':null,result==='INVALID');
   }this.lastSuccess=Date.now();}
 }

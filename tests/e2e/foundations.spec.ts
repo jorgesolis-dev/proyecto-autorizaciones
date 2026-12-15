@@ -1,10 +1,10 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-const portal=process.env.PORTAL_URL??'http://127.0.0.1:5173';
+const portal=process.env.PORTAL_URL??'http://localhost:5173';
 const backoffice=process.env.BACKOFFICE_URL??'http://localhost:5174';
 test('portal loads real synthetic catalogs through API',async({page})=>{
  await page.goto(portal);await expect(page.getByRole('heading',{name:'Canal de quejas y reclamos'})).toBeVisible();await page.getByRole('link',{name:'Ver registro de demostración'}).click();
- await expect(page.getByLabel('Sede de prueba')).toBeVisible();await page.getByLabel('Sede de prueba').selectOption({label:'Sede de demostración'});await expect(page.getByText('14 categorías disponibles.')).toBeVisible();await expect(page.getByRole('button',{name:/Continuar con verificación/})).toBeDisabled();
+ await expect(page.getByLabel('Sede de prueba')).toBeVisible();await page.getByLabel('Sede de prueba').selectOption({label:'Sede de demostración'});await expect(page.getByText('14 categorías disponibles.')).toBeVisible();await expect(page.getByRole('button',{name:'Solicitar código'})).toBeEnabled();
  const findings=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();expect(findings.violations.filter(v=>v.impact==='critical'||v.impact==='serious')).toEqual([]);
 });
 test('backoffice rejects anonymous session and does not expose queue',async({page,request})=>{

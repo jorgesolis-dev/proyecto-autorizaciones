@@ -12,3 +12,16 @@ GRANT UPDATE (status,available_at,lease_until,lease_token,attempts,last_error_co
 GRANT SELECT,INSERT ON notification_attempts TO nexo_worker;
 GRANT SELECT ON audit_events TO nexo_audit;
 REVOKE CREATE ON SCHEMA public FROM nexo_api,nexo_worker,nexo_audit;
+-- Sprint 3: authorized projections, OTP and quarantine. No UPDATE to original event/claimant.
+GRANT SELECT ON complaints,classifications,assignments,complaint_risks,sla_objectives,complaint_events,attachments,attachment_grants TO nexo_api;
+GRANT SELECT (id,complaint_id,full_name,relationship,email_lookup,email_verified_at) ON claimants TO nexo_api;
+GRANT UPDATE (status,version,updated_at) ON complaints TO nexo_api;
+GRANT SELECT,INSERT ON verification_challenges TO nexo_api;
+GRANT UPDATE (attempts,consumed_at,invalidated_at,delivery_cipher) ON verification_challenges TO nexo_api;
+GRANT SELECT,INSERT ON otp_requests TO nexo_api;
+GRANT INSERT ON attachments TO nexo_api;
+GRANT SELECT,INSERT,UPDATE ON idempotency_keys TO nexo_api;
+GRANT SELECT ON verification_challenges,attachments TO nexo_worker;
+GRANT UPDATE (delivery_cipher) ON verification_challenges TO nexo_worker;
+GRANT UPDATE (scan_status,scanned_at) ON attachments TO nexo_worker;
+GRANT SELECT,DELETE ON otp_requests TO nexo_worker;

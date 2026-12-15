@@ -1,51 +1,45 @@
-# Nexo Salud — Sprint 2 / Identidad y seguridad
+# Nexo Salud — Sprint 3 / Recepción I
 
-**v0.2.0-local**. Evolución del ZIP Sprint 1, no un MVP completo ni software autorizado para producción. Únicamente datos sintéticos. F01–F07 y A01–A04 no se declaran Done: queda el gate de instalación e integración real.
+**v0.3.0-local** · Base exacta v0.2.0. Código de P01, P02, A05, P03. No es un MVP terminado: los gates de instalación y ejecución integrada de S01–S03 siguen pendientes. Exclusivamente datos sintéticos.
 
-## Inicio rápido
-
-Requisitos: Docker Engine + Compose v2, internet, puertos libres 5432, 5173, 5174, 8080, 8025. No se debe exponer la red local. Desde raíz:
+## Iniciar (Docker Compose v2 + Internet)
 
 ```bash
 cp .env.example .env
-# Editar .env y sustituir OIDC_SESSION_KEY por el resultado de:
-openssl rand -hex 32
-# Los demás valores son ejemplos locales. Usar contraseñas URI-safe o codificadas.
-docker compose up -d --build --wait --wait-timeout 420
+# Editar .env: generar dos claves independientes y pegar cada resultado
+openssl rand -hex 32 # OIDC_SESSION_KEY
+openssl rand -hex 32 # RECEIPT_KEY
+# Usar PORTAL_PORT=5173, puertos y hosts locales predeterminados.
+docker compose up -d --build --wait --wait-timeout 600
 docker compose ps
 ```
 
-- Portal (sin registro real): http://127.0.0.1:5173
-- Backoffice (usar exactamente este host y puerto para OIDC y cookies): http://localhost:5174
-- Keycloak: http://keycloak.localhost:8080 (el navegador Chromium normalmente resuelve *.localhost a loopback; si no, mapear `keycloak.localhost` a `127.0.0.1` en hosts local).
-- Mailpit, correo sintético: http://127.0.0.1:8025
-- PostgreSQL local: 127.0.0.1:5432 (sin credenciales reales). API y worker no se publican al host.
+- Portal: http://localhost:5173; backoffice: http://localhost:5174.
+- Mailpit: http://127.0.0.1:8025; Keycloak: http://keycloak.localhost:8080.
+- PostgreSQL: 127.0.0.1:5432; API, worker, MinIO y ClamAV no publican puertos al host. El Compose mantiene los volúmenes previos y agrega storage y firmas antivirus. Las firmas necesitan Internet en la primera carga.
+- Las cookies Secure de localhost dependen del soporte del navegador; no relajar flags. Si el host `keycloak.localhost` no resuelve a loopback, corregir la resolución local. Claves y contraseñas de `.env` son locales; no versionar el archivo. No utilizar credenciales de fixture en producción.
+- `docker compose down` conserva volúmenes. `docker compose down -v` elimina datos, storage e identidades de demo: solo ambiente descartable.
 
-La clave de sesión es un secreto local, no se debe commitear. El cliente confidencial y la contraseña de identidades del realm son fixtures públicos, deliberadamente inválidos fuera de local/test. Las cookies `Secure` se mantienen para localhost; no se deshabilitan para evitar problemas de navegador. El transporte HTTP del IdP y Vite son excepciones estrictas de desarrollo; en otro entorno se exige TLS real y separación de hosts. No acceder al backoffice por la IP 127.0.0.1, porque rompe la configuración OIDC y cookies. No reutilizar el realm de demo.
+## Flujo externo (sin alta definitiva)
 
-### Primer ingreso
+1. Abrir Registrar; usar un correo ficticio `demo@example.invalid`. Solicitar OTP y leer el mensaje en Mailpit. Introducir sus seis dígitos; no hay OTP fijo.
+2. Sesión registro de 30 min, OTP 10 min, 5 intentos, reenvío 60 s y 10 solicitudes por correo/24 h (valores de referencia). Respuestas de solicitud son genéricas para casos conocidos/desconocidos y throttled. Se bloquean direcciones que no sean `example.invalid`.
+3. Cargar un PDF, PNG o JPEG sintético. Hasta 5 archivos de 10 MiB; el cliente presenta estado `CUARENTENA`, luego `LIMPIO`, `RECHAZADO` o `ERROR`. No hay endpoint de descarga habilitado. No subir datos reales. La verificación de formato es superficial (firma y límites) más antivirus; no equivale a sanitización profunda.
+4. Para seguimiento, usar número `DEMOAAAA234567AB`, correo `persona@example.invalid`. Se verifica un OTP nuevo y muestra el número asociado a la sesión. El estado público detallado, respuestas, alta definitiva y asociación de archivos llegan en S04.
 
-1. Entrar en el backoffice y pulsar **Iniciar sesión institucional**.
-2. Keycloak solicita usuario y contraseña. Usuarios sintéticos `operador`, `area`, `supervisor`, `admin-nexo`, `auditor`; contraseña de fixture `LocalDemo-Only-2026!` (ver `infra/keycloak/nexo-realm.json`).
-3. En el primer ingreso enrolar TOTP con un autenticador de prueba y confirmar el código de seis dígitos. No usar el dispositivo institucional ni una semilla de producción. Los ingresos siguientes solicitan contraseña y TOTP. La API exige `acr=2` y `auth_time` fresco de un ID token firmado; no acepta MFA solo por correo/usuario/rol.
-4. La aplicación muestra roles y capacidades del usuario preaprovisionado por `issuer+subject`. El admin no ve opción de bandeja. La bandeja persistida se implementa en S03; no hay acceso a reclamos reales ni bypass.
-5. Cerrar sesión revoca la sesión local y elimina la cookie. El próximo login exige autenticación fresca (`prompt=login`); logout global/backchannel de Keycloak aún pendiente.
+## Backoffice
 
-Si el realm, los subjects, el ACR o las cookies no funcionan, investigar el gate de integración. No relajar MFA, issuer, nonce, Secure ni comprobaciones de sesión para hacer pasar una demo. El import de realm solo se aplica al crearlo; para repetir la prueba de enrolamiento usar una instalación efímera nueva. `docker compose down` conserva datos. `docker compose down -v` **borra la base y los datos de Keycloak**; usar solo para reiniciar un entorno descartable.
+Login institucional en `localhost:5174` con Keycloak y TOTP como S02. Usuarios sintéticos `operador`, `area`, `supervisor`, `admin-nexo`, `auditor`, contraseña de fixture `LocalDemo-Only-2026!` (realm local). Enrolar TOTP de prueba en el primer ingreso. No hay bypass de MFA. Con `operador` abrir Bandeja, ver caso normal `DEMOAAAA234567AB`, entrar al detalle e iniciar revisión (NUEVO → EN_REVISION). El caso sensible `DEMOBBBB234567AB` queda fuera de su alcance; supervisor con grant CALIDAD lo puede ver. `DEMOCCCC234567AB` pertenece a otra sede, sin scope concedido. El admin no tiene acceso implícito. El responsable de área no tiene casos asignados en este fixture. Auditores reciben proyección minimizada y no pueden revisar. La bandeja filtra por número, estado, prioridad, sede y SLA desde la UI; API incluye categoría, área, responsable, mine y rango de fechas. El cursor se firma con actor, permisos y filtros. Los SLA seed son fechas ficticias de prueba, no cálculo laboral real. No se cambia la descripción original ni se cumple primera respuesta al revisar.
 
-## Qué contiene
+## API y persistencia
 
-- Código del Sprint 1 preservado con ajustes explícitos. Aplicaciones React, API y worker NestJS; seis paquetes compartidos; documentación de las etapas anteriores.
-- Tres migraciones: baseline de 44 tablas sin cambios, F07 sin cambios, S02 agrega `oidc_transactions`, triggers de versión de autorización e índices de recuperación. Total 45 modelos y 22 enums.
-- Endpoints de identidad: `GET /api/v1/internal/auth/login`, `GET /api/v1/internal/auth/callback`, `GET /api/v1/internal/auth/session`, `POST /api/v1/internal/auth/logout`. Se conserva `GET /api/v1/public/catalogs` y health de ambos servicios. Los demás 95 endpoints de negocio siguen siendo contrato objetivo.
-- BFF OIDC: PKCE S256, state vinculado a cookie, nonce, verificación RS256 issuer/audience/exp/iat/ACR/nonce/auth_time/azp, sesiones opacas hash, expiración, revocación, CSRF, roles DB y proyecciones. No almacenar ID/access/refresh tokens ni OTP en el frontend.
-- `security-core.ts` y `complaint-policy.ts`: capacidades y ámbito por sede/área, sensibilidad, grants y predicado Prisma para aplicar antes de paginar. El adaptador aún no está conectado a la bandeja A05; no se concedió SELECT sobre reclamos a la API.
-- `audit.ts`: eventos append-only con metadata acotada; sesión y outbox se guardan en la misma transacción. Se registra login, rechazo de login, consulta de sesión, logout y denegación de capacidad/CSRF. Auditoría de casos/adjuntos se integrará cuando existan esas operaciones.
-- Worker durable PostgreSQL: dispatch transaccional, claim SKIP LOCKED, lease, fencing, backoff, recuperación y estado terminal; Mailpit local para notificación genérica `@example.invalid` (sin OTP, caso ni texto clínico), dedupe y Message-ID estable. SMTP no garantiza entrega exactamente una vez.
+18 operaciones del contrato original tienen código: 5 acumuladas S02 + 13 S03 (8 OTP/sesión, 2 uploads, 3 reclamos); health fuera de contrato. OpenAPI y catálogo de permisos originales byte por byte; restantes 82 operaciones no implementadas. Migración `202612140004_receipt` agrega `delivery_cipher` y `otp_requests`; las tres anteriores permanecen intactas. 46 modelos, 22 enums. Se conserva `docs/api` como contrato objetivo, no como prueba de ejecución.
 
-## Validar y construir
+OTP HMAC por desafío, entrega AES-GCM con clave derivada y envelope cifrado separado del outbox; worker elimina envelope al entregar/consumir/expirar. Sesiones opacas, CSRF ligado a cookie y comprobación de contacto para seguimiento. MinIO buckets privados con usuarios API/worker separados, prefijo `preflight/` de caducidad 1 día en cuarentena y 2 días en limpio. Scanner comprueba SHA-256/tamaño/tipo y solo promueve bytes efectivamente escaneados. Ante caída se reintenta y termina en ERROR; no se entrega descarga ni URLs públicas. S04 debe implementar promoción permanente antes de asociar evidencia y conciliación DB/storage. La operación storage/DB no es una transacción distribuida: lifecycle limpia los objetos huérfanos de esta fase. Las decisiones de retención productiva siguen pendientes.
 
-Node 22.16.0 / pnpm 10.18.3; primera instalación requiere internet. No se entrega lockfile ficticio: generar, revisar, versionar y luego usar `--frozen-lockfile`. Auditar dependencias y actualizar los pins heredados antes de cualquier piloto.
+## Comprobaciones
+
+Node 22.16.0 / pnpm 10.18.3. No hay lockfile auténtico: en máquina con registro accesible, generar, auditar y versionar. No usar `prisma db push`.
 
 ```bash
 corepack enable
@@ -53,20 +47,10 @@ pnpm install --no-frozen-lockfile
 pnpm check:static
 pnpm check:ci
 pnpm audit --audit-level high
-```
-
-`pnpm check:ci` valida contrato/Prisma, lint, typecheck, build y unit tests. El Compose construye automáticamente los cuatro servicios de aplicación. Para pruebas completas usar Compose y no el dev server suelto, porque la API usa hostname de backchannel Docker. Las pruebas de base de datos se ejecutan con un migrator separado y una BD descartable.
-
-```bash
-# Migraciones y restricciones; rollback de fixtures SQL.
-docker compose run --rm --no-deps migrate bash -c 'psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/smoke.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/foundations.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/registration-consumption.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/security.sql && node --test packages/database/tests/idempotency.test.mjs'
-# Pruebas del worker con cola aislada; URL es el ejemplo local, adaptar si se cambió contraseña.
-docker compose stop worker
-docker compose run --rm --no-deps -e TEST_API_DATABASE_URL=postgresql://nexo_api:local_api_change_me@postgres:5432/nexo worker node --test apps/worker/tests/jobs.integration.test.mjs
-docker compose start worker
-# Realm recién importado, sin TOTP enrolado del usuario operador.
 pnpm exec playwright install chromium
-pnpm test:e2e
+pnpm test:e2e # sobre Compose, realm/BD nuevos
+# Antivirus real (fixture EICAR benigno):
+docker compose run --rm --no-deps -e CHECK_REAL_CLAMAV=1 worker node --test apps/worker/tests/clam.integration.test.mjs
 ```
 
-CI en `.github/workflows/ci.yml` contiene estas pruebas, escaneo y auditoría, con limpieza del entorno efímero. No se ejecutó aquí. Ver `docs/VALIDACION.md`, `docs/security/sprint2.md` y `docs/runbooks/worker.md`. `docs/VALIDACION_SPRINT1.md` y `docs/README_SPRINT1.md` conservan la evidencia previa; no son instrucciones actuales. No cambiar baseline histórico ni ejecutar `prisma db push`.
+CI conserva pruebas SQL y worker de S02, añade pruebas de OTP, uploads, aislamiento, revisión y antivirus. Ver `docs/VALIDACION.md`, `docs/evidence/`, `docs/security/sprint3.md`, `docs/backlog/estado-sprint3.md`. Gates pendientes: dependencias, tipos completos, generación Prisma, migraciones PostgreSQL reales, Keycloak/TOTP, S3/ClamAV/Mailpit reales, E2E, auditoría y escaneo de contenedores. Prohibido desplegar con datos sanitarios reales.

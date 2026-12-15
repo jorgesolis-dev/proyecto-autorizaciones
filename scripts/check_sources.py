@@ -20,7 +20,7 @@ count=len(list(refs(api)))
 base=root/'packages/database/prisma/migrations/202612140001_initial/migration.sql'
 assert hashlib.sha256(base.read_bytes()).hexdigest()==(root/'docs/data/baseline.sha256').read_text().strip()
 schema=(root/'packages/database/prisma/schema.prisma').read_text()
-assert len(re.findall(r'^model ',schema,re.M))==45
+assert len(re.findall(r'^model ',schema,re.M))==46
 assert len(re.findall(r'^enum ',schema,re.M))==22
 assert len(re.findall(r'^CREATE TABLE ',base.read_text(),re.M))==44
 for col in ['consumed_complaint_id','consumed_at','result_type','result_id','result_version']:
@@ -37,4 +37,6 @@ assert {x['id'] for x in rows if x['sprint']=='S02' and x['type']!='Sub-task'}==
 assert 'CREATE TABLE oidc_transactions' in (root/'packages/database/prisma/migrations/202612140003_identity_jobs/migration.sql').read_text()
 for rel, digest in {'packages/database/prisma/migrations/202612140002_foundations/migration.sql': '1a88b5f7b6478fcbf5078f7f17276f6d374a11680d04d64790df566d63453163', 'docs/api/openapi.yaml': '716b5d1bf762379fe30cf8ee56e82f6170036a63f3c24e8e96278256fa5c0c75', 'docs/api/operation-permissions.json': '36a4cbd4b71297d05e156e24cbc088c396b0d21dd130e09acf5beb1d85361951'}.items():
  assert hashlib.sha256((root/rel).read_bytes()).hexdigest()==digest,rel
-print(f'PASS: {len(ops)} operaciones, {count} refs, 44 tablas baseline, 45 modelos, 22 enums, baseline SHA-256, F01–F07, {len(pkgs)} workspaces')
+print(f'PASS: {len(ops)} operaciones, {count} refs, 44 tablas baseline, 46 modelos, 22 enums, baseline SHA-256, F01–F07, {len(pkgs)} workspaces')
+assert {x['id'] for x in rows if x['sprint']=='S03' and x['type']!='Sub-task'}=={'P01','P02','A05','P03'}
+assert 'CREATE TABLE otp_requests' in (root/'packages/database/prisma/migrations/202612140004_receipt/migration.sql').read_text()
