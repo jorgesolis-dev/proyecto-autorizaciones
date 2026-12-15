@@ -14,6 +14,7 @@ COPY --from=build-server /minio /usr/local/bin/minio
 LABEL org.opencontainers.image.source="https://github.com/minio/minio" org.opencontainers.image.revision="9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a"
 ENTRYPOINT ["/usr/local/bin/minio"]
 FROM runtime AS client
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 COPY --from=build-client /mc /usr/local/bin/mc
 LABEL org.opencontainers.image.source="https://github.com/minio/mc" org.opencontainers.image.revision="7394ce0dd2a80935aded936b09fa12cbb3cb8096"
 ENTRYPOINT ["/usr/local/bin/mc"]

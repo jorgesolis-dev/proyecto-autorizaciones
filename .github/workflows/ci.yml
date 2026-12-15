@@ -1,4 +1,4 @@
-name: Sprint 8 P0 gate
+name: Sprint 8 P0 stabilization
 on:
   pull_request:
   push:
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  quality:
+  resolve:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,23 +14,63 @@ jobs:
         with:
           node-version-file: .nvmrc
       - uses: pnpm/action-setup@v4
-      - name: Install dependencies
-        run: if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install --no-frozen-lockfile; fi
-      - name: Preserve real dependency lock for review
-        uses: actions/upload-artifact@v4
+      - name: Resolve and validate one lock candidate
+        run: |
+          if [ -f pnpm-lock.yaml ]; then pnpm install --lockfile-only --frozen-lockfile; else pnpm install --lockfile-only --no-frozen-lockfile; fi
+          test -s pnpm-lock.yaml
+          sha256sum pnpm-lock.yaml
+      - uses: actions/upload-artifact@v4
         with:
           name: pnpm-lock-candidate
           path: pnpm-lock.yaml
           if-no-files-found: error
+  storage:
+    runs-on: ubuntu-latest
+    env:
+      NEXO_P0_EPHEMERAL: 'yes'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare synthetic environment
+        run: bash scripts/p0-ci-env.sh
+      - name: Build MinIO independently of npm
+        run: |
+          docker compose build --pull minio storage-init
+          docker image inspect nexo-minio:source-9e49d5e nexo-mc:source-7394ce0 --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}'
+      - name: Initialize private buckets and verify ACL and object restore
+        run: |
+          docker compose up -d --no-build --pull never minio
+          docker compose run --rm --no-deps --no-build storage-init
+          docker compose run --rm --no-deps --no-build -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/storage-gate.sh
+          docker compose run --rm --no-deps --no-build -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/restore-drill.sh
+      - name: Cleanup storage fixtures
+        if: always()
+        run: if [ -f .env ]; then docker compose down -v; fi
+  quality:
+    needs: resolve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pnpm-lock-candidate
+      - name: Install exact resolved dependencies
+        run: pnpm install --frozen-lockfile
       - name: Validate contract and compile
         run: pnpm check:ci
       - name: Dependency audit (high or critical)
+        if: success() || failure()
         run: pnpm audit --audit-level high
       - name: Secret scan
+        if: always()
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   database:
+    needs: resolve
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -46,19 +86,23 @@ jobs:
         with:
           node-version-file: .nvmrc
       - uses: pnpm/action-setup@v4
-      - run: if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install --no-frozen-lockfile; fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: pnpm-lock-candidate
+      - name: Install exact resolved dependencies
+        run: pnpm install --frozen-lockfile
       - name: Start PostgreSQL only
         run: |
-          cp .env.example .env
-          sed -i "s/^RECEIPT_KEY=.*/RECEIPT_KEY=$(openssl rand -hex 32)/" .env
+          bash scripts/p0-ci-env.sh
           docker compose up -d --wait --wait-timeout 120 postgres
           sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Migrations, SQL invariants, concurrency and restore
         run: bash scripts/p0-db-gate.sh ${{ matrix.mode }}
       - name: Cleanup synthetic stack
         if: always()
-        run: docker compose down -v
+        run: if [ -f .env ]; then docker compose down -v; fi
   integration:
+    needs: [resolve, storage]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -66,15 +110,18 @@ jobs:
         with:
           node-version-file: .nvmrc
       - uses: pnpm/action-setup@v4
-      - name: Install dependencies
-        run: if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install --no-frozen-lockfile; fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: pnpm-lock-candidate
+      - name: Install exact resolved dependencies
+        run: pnpm install --frozen-lockfile
       - name: Build source-pinned MinIO and client
         run: |
-          cp .env.example .env
+          bash scripts/p0-ci-env.sh
           docker compose build --pull minio storage-init
           docker image inspect nexo-minio:source-9e49d5e nexo-mc:source-7394ce0 --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}'
       - name: Start isolated local stack
-        run: cp .env.example .env && sed -i "s/^OIDC_SESSION_KEY=.*/OIDC_SESSION_KEY=$(openssl rand -hex 32)/" .env && sed -i "s/^RECEIPT_KEY=.*/RECEIPT_KEY=$(openssl rand -hex 32)/" .env && docker compose up -d --build --wait --wait-timeout 600
+        run: docker compose up -d --build --wait --wait-timeout 600
       - name: Database invariants and permissions
         run: |
           docker compose run --rm --no-deps migrate bash -c 'python3 scripts/check_sources.py && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/smoke.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/foundations.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/registration-consumption.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/security.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/intake.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/operations.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/communications.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/closure.sql && node --test packages/database/tests/idempotency.test.mjs'
@@ -93,7 +140,7 @@ jobs:
         run: docker compose run --rm --no-deps -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/restore-drill.sh
       - name: Logs on failure
         if: failure()
-        run: docker compose logs --no-color --tail=100
+        run: if [ -f .env ]; then docker compose logs --no-color --tail=100; fi
       - name: Remove ephemeral stack
         if: always()
-        run: docker compose down -v
+        run: if [ -f .env ]; then docker compose down -v; fi

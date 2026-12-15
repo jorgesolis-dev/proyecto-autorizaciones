@@ -7,3 +7,7 @@
 | Q03 | Reflow/controles nativos y nuevos tests axe/teclado | In Progress: navegador real, UAT y revisión manual pendientes |
 
 Sin P1. Gate cerrado: no existe evidencia completa de 59 operaciones P0, E2E normal/crítico, seguridad, recuperación, accesibilidad o aprobación institucional. Resolver todos los fallos de CI; verificar lockfile, imágenes y licencias. Simular pérdida y recuperación coordinada de BD, objetos, claves y Keycloak; medir RPO/RTO y contrastar con objetivos institucionales. No utilizar información real.
+
+## v0.8.1 — estabilización
+
+Q01–Q03 permanecen In Progress. Resolver Babel y verificar el lock candidato; ejecutar calidad, BD limpia/upgrade, ACL y restore de almacenamiento, E2E y accesibilidad. La ejecución S08 falló antes de cualquiera de esos controles. No iniciar P1.

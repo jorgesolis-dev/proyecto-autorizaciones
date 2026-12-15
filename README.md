@@ -1,6 +1,6 @@
 # Nexo Salud — Sprint 8 / Gate P0
 
-**v0.8.0-local**. Base GitHub `main` en `ef724e974b7cd77626afe78de27dc426c4c2e53d` (Sprint 7). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+**v0.8.1-local**. Base GitHub `main` en `5dd725aebe0e5f4ce2eb1d2c06096845c3049725` (Sprint 8). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
@@ -79,3 +79,7 @@ No existe lockfile auténtico: generar en CI y revisar. Validaciones efectivas y
 ## Gate P0 — S08
 
 Consultar [VALIDACION](docs/VALIDACION.md) y [estado Q01–Q03](docs/backlog/estado-sprint8.md). CI ejecuta un job de BD independiente (limpio y upgrade S06), restauración de BD y objetos, E2E y axe. El lockfile candidato se genera en CI; no versionar uno ficticio. No avanzar a P1 ni producción mientras existan gates sin aprobar.
+
+### Estabilización v0.8.1
+
+CI S08 falló resolviendo Babel antes de compilar. Se fija temporalmente `@babel/core@7.28.5`; un job resuelve un único lock candidato, y calidad/BD/integración instalan con `--frozen-lockfile` desde ese artefacto. El job storage es independiente de npm. No se aprueba el gate hasta verificar el lock, la auditoría y todas las integraciones. Ver [validación](docs/VALIDACION.md).

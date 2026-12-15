@@ -1,0 +1,78 @@
+TAP version 13
+ok 1 - closure DTO requires cause, resolution and published response reference
+ok 2 - exceptions and unapproved closure types blocked
+ok 3 - close and reject allowlists
+ok 4 - exact closure revision and authorized response
+ok 5 - admission rejection is restricted to normal non-critical no-risk review
+ok 6 - duplicate must be same site, distinct and canonical
+ok 7 - closure meets resolution, cancels follow-up; rejection never meets objectives
+ok 8 - notes reject injected fields, unsupported sensitivities and empty content
+ok 9 - operational notices are exact templates, never substantive or final
+ok 10 - draft allowlist rejects publishedAt, reviewRevision, authorId and empty text
+ok 11 - review decision validates scope, decision and nonempty rejection reason
+ok 12 - critical priority, sensitive case and active markers require exact scopes
+ok 13 - note scope never reduces current case sensitivity
+ok 14 - reviewer must be different author, correct role, permission, site and scope
+ok 15 - draft is publishable only in EN_GESTION, latest exact material revision and not published
+ok 16 - latest rejection blocks older approval; decisions cannot be mixed across revisions
+ok 17 - historical approvals without authorization epoch and self-approval fail closed
+ok 18 - late satisfaction preserves old breach and never creates a breach before deadline
+ok 19 - query predicate denies missing capability and inactive actors
+ok 20 - query prefilter contains scope, active classification and risk exclusions
+ok 21 - area-only predicate restricts active assignment; specialist grant is per site
+ok 22 - intake preserves the original text and normalizes only verified email
+ok 23 - unknown properties, bogus dates, real mail, missing notice and unaccepted privacy are rejected
+ok 24 - representation is conditional and evidence cannot be attached twice
+ok 25 - combined file budget and UUID validation
+ok 26 - random tracking code has 80 bits encoded in base32; no collisions in sample
+ok 27 - all eight internal statuses have explicit public projections
+ok 28 - third-party representation requires valid unexpired exact scope
+ok 29 - current risk cannot be lowered; clinical/privacy categories receive conservative initial sensitivity
+ok 30 - elapsed critical hours are independent of calendar and weekend
+ok 31 - business minutes skip weekend and holiday with exact partial minute
+ok 32 - business days start following receipt date and close at last window
+ok 33 - invalid calendar or unsupported policy fails closed
+ok 34 - assignment DTO validates UUID, time and reason, nullable queue
+ok 35 - assignment and reassignment preserve state-machine transitions
+ok 36 - accept and reject require current pending assignment and named assignee
+ok 37 - area report and return require accepted assignment and report before return
+ok 38 - representation scopes explicit, finite and unique
+ok 39 - rejection and revocation remove all scopes, prevent silent revalidation
+ok 40 - existing tracking projection is denied immediately on representation revocation
+ok 41 - internal evidence cannot be published; representation must be linked and restricted
+ok 42 - specialized evidence requires same-site reviewer grants
+ok 43 - download checks clean permanent object, case scope and specific grant
+ok 44 - grant is actor-bound, finite, cannot survive revocation or expiration
+ok 45 - reclassification never extends a deadline and validates ISO date
+ok 46 - read predicate and command policy agree across active sites, roles, assignment and risk
+ok 47 - OTP generation and HMAC are scoped to challenge
+ok 48 - encrypted delivery authenticates purpose, id and bytes
+ok 49 - expiry, replay, revoked and attempt budget
+ok 50 - local email is constrained
+ok 51 - only supported magic bytes, bounded sizes and safe names
+ok 52 - cursor binds filters, actor and anchor
+ok 53 - scanner only accepts explicit clean verdict; rejects errors
+ok 54 - real TCP against fake clamd: clean, found, error, timeout and incomplete frame
+ok 55 - tokens are opaque, random and fixed length
+ok 56 - state-bound, domain-separated PKCE nonce and CSRF
+ok 57 - cookie rejects duplicate malformed and missing tokens
+ok 58 - MFA evidence nonce ACR freshness and azp fail closed
+ok 59 - session expiry idle revocation MFA and authz version
+ok 60 - site scope and permission are both required
+ok 61 - area scope cannot inherit site-wide capabilities from admin role
+ok 62 - auditor cannot write even with incorrectly assigned command permission
+ok 63 - sensitive and specialized scopes must match the same site
+ok 64 - approval separation of duties
+ok 65 - retry backoff is bounded
+ok 66 - port defaults and valid bounds
+ok 67 - invalid ports fail closed
+ok 68 - database URL protocol
+ok 69 - only local and test are allowed
+1..69
+# tests 69
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
