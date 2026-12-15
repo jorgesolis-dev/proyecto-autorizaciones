@@ -1,6 +1,6 @@
 # Nexo Salud — Sprint 8 / Gate P0
 
-**v0.8.3-local**. Base GitHub `main` en `99f56db0fe19c9255782f68b6464f303878f81ee` (v0.8.2). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+**v0.8.4-local**. Base GitHub `main` en `35395e96521f814062a001c7df0f121a62b863a5` (v0.8.3). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
@@ -39,7 +39,7 @@ Representación: supervisor con capacidad explícita y grants vigentes Calidad, 
 
 SLA: worker cada 60 s, lotes de hasta 50 casos, bloqueo de agregado, alertas deduplicadas y registro de incumplimiento persistente, seguimiento crítico por ventana de 24 h y escalación si falta acuse. Acusar no satisface SLA ni cambia estado. Correos genéricos únicamente para supervisores sintéticos autorizados; sin cobertura operativa real. Consultar [runbook SLA](docs/runbooks/sla.md) y [seguridad S05](docs/security/sprint5.md).
 
-**Gate de almacenamiento S08:** Compose construye MinIO y mc desde commits oficiales fijados. No usar `docker compose pull minio storage-init`. La construcción, compatibilidad y revisión de vulnerabilidades/licencias siguen pendientes de CI. Mantener los volúmenes existentes; probar primero en un entorno sintético desechable. Ver [ADR-008](docs/adr/008-p0-gate.md).
+**Gate de almacenamiento S08:** Compose construye MinIO y mc desde commits oficiales fijados. No usar `docker compose pull minio storage-init`. La construcción y el ensayo sintético ACL/restore aprobaron en CI v0.8.3; la revisión de vulnerabilidades/licencias y la recuperación coordinada siguen pendientes. Mantener los volúmenes existentes; probar primero en un entorno sintético desechable. Ver [ADR-008](docs/adr/008-p0-gate.md).
 
 ## Comunicaciones y respuesta institucional S06
 
@@ -92,3 +92,7 @@ CI v0.8.1 confirmó build, tests, migraciones limpia/upgrade y restore de Postgr
 ### Estabilización v0.8.3
 
 CI v0.8.2 (49575981086): compilación, tests, BD limpia/upgrade, MinIO ACL/restore, Gitleaks, worker y ClamAV real aprobados. E2E no se inició: Playwright 1.55.1 no soporta Ubuntu 26.04. El job integration se fija en ubuntu-24.04. El audit JSON auténtico contiene 5 low, 37 moderate, 0 high y 0 critical; pnpm devolvió 1. Se valida el informe completo contra el umbral preexistente high/critical, sin ocultar severidades ni ignorar fallos de red o formato; riesgo residual pendiente de triage y aprobación. Lockfile recuperado sin cambiar dependencias, Docker y CI solo frozen. Gate P0 cerrado; no P1.
+
+### Estabilización v0.8.4
+
+CI v0.8.3 (49583121807): resolve, quality, storage y ambos jobs de BD aprobados; integration todavía en ejecución al consultar. Lock idéntico; no se modifican dependencias. Se amplía el ensayo de recuperación a todas las tablas públicas, permisos efectivos de tabla/columna y estado de secuencias. Ver [validación](docs/VALIDACION.md) y [triage de dependencias](docs/security/p0-residual-v083.md). Gate cerrado; no P1.

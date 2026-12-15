@@ -17,3 +17,7 @@ Se conserva el lock auténtico v0.8.1 como evidencia y semilla, no como lock act
 ### v0.8.3
 
 CI 49575981086 aprobó build, Gitleaks, PostgreSQL, MinIO ACL/restore, worker y ClamAV; audit JSON devolvió 1 con 0 altas/críticas y 42 hallazgos menores, E2E bloqueado por Ubuntu 26.04. Promover el lock exacto autenticado por digest del artefacto, exigir frozen también en Docker. Mantener el umbral high/critical de Q02 mediante evaluación fail-closed del informe completo; conservar todos los hallazgos para triage, no introducir allowlist ni omitir severidades. Fijar runner integration a Ubuntu 24.04 compatible con Playwright 1.55.1. Mantener restauración tras fallo de navegador si stack arrancó. No aprobar P0 ni avanzar P1 hasta verificar el nuevo CI, los escenarios restantes y la aceptación institucional.
+
+### v0.8.4
+
+CI v0.8.3 aprobó los cinco jobs terminados (resolve, quality, storage, BD clean/upgrade); integration sigue en ejecución en la consulta. No modificar tests de navegador ante fallos no observados. Conservar lock y política de auditoría, documentar el triage residual sin excepciones. Extender el restore sintético de PostgreSQL a inventario, conteos, fingerprints SHA-256 de todas las tablas públicas, permisos efectivos de tabla/columna y secuencias, sin volcar datos al log. La comparación no reemplaza backup coordinado, PITR ni validación de funciones, roles globales, Keycloak y claves. El nuevo ensayo queda pendiente de CI. No P1.

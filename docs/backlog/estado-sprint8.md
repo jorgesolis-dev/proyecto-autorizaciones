@@ -23,3 +23,11 @@ Q01–Q03: In Progress. CI v0.8.1 aprobó compilación y suites BD, pero auditor
 - Q03 In Progress: pruebas de navegador/axe todavía no ejecutadas; UAT, accesibilidad manual y simulacro de alerta crítica pendientes.
 
 Gate P0 cerrado; Sprint 9/P1 bloqueado. Sin datos reales.
+
+## v0.8.4
+
+- Q01 In Progress: CI v0.8.3 calidad, SQL e idempotencia concurrente aprobados; integración de esa versión todavía en ejecución. No declarar cobertura E2E normal/crítica ni RBAC + ABAC HTTP completa.
+- Q02 In Progress: lock idéntico, Gitleaks y umbral high/critical aprobados; 42 advisories residuales inventariados y pendientes de remediación/aceptación. Restore BD y ACL/restore de objetos aprobados en v0.8.3; ampliar cobertura de tablas y permisos en v0.8.4, pendiente de ejecución. Recuperación coordinada, PITR, SBOM, imágenes, RPO/RTO y revisión institucional pendientes.
+- Q03 In Progress: E2E/axe en espera de resultado; accesibilidad manual, UAT y cobertura crítica pendientes.
+
+Gate P0 cerrado. P1 y producción bloqueados.

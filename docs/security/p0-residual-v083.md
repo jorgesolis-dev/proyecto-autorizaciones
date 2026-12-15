@@ -1,0 +1,23 @@
+# Triage de dependencias P0 — CI v0.8.3
+
+Fuente: [run 49583121807](https://github.com/jorgesolis-dev/proyecto-autorizaciones/actions/runs/49583121807), [artefacto audit 16901706324](https://github.com/jorgesolis-dev/proyecto-autorizaciones/actions/runs/49583121807/artifacts/16901706324). ZIP verificado por SHA-256; resumen de los 42 avisos en [audit-summary.json](../evidence/v0.8.3/audit-summary.json). El umbral vigente (0 high/critical) aprobó; quedan 37 moderados y 5 bajos. No existe aceptación institucional de estos riesgos.
+
+Priorización preliminar por ruta observada, no análisis de explotabilidad ni prueba de ausencia de exposición. Versiones mínimas candidatas según el informe, no disponibilidad verificada ni recomendación de forzar overrides incompatibles.
+
+| Grupo | Paquete | Avisos | Mínimo candidato según audit | Acción |
+|---|---|---:|---|---|
+| Runtime API | file-type | 2 M | 21.3.2 | Validar Nest y detección de archivos |
+| Runtime API | @nestjs/core | 1 M | 11.1.18 | Actualizar familia Nest coherentemente |
+| Runtime API | ip-address | 5 M | 10.7.4 | Verificar rate limit y validación IPv4/IPv6 |
+| Runtime storage | stream-json | 3 M | 3.6.0 | Verificar SDK MinIO y parsing acotado |
+| Runtime storage | fast-xml-parser | 1 M / 1 B | 5.12.1 | Verificar SDK y ACL/restore |
+| CLI/migración Prisma | hono | 15 M / 2 B | 4.13.16 | Revisar dependencia Prisma y rutas reales |
+| CLI/migración Prisma | @hono/node-server | 4 M | 2.1.3 | Major; preferir actualización compatible de Prisma |
+| CLI/migración Prisma | valibot | 1 M | 1.4.2 | Verificar generación y migración |
+| CLI/migración Prisma | mysql2 | 1 M | 3.23.1 | Revisar presencia y uso real |
+| Build/tooling | turbo | 1 M / 1 B | 2.9.14 | Revalidar pipeline y caché |
+| Build/tooling | @babel/core | 1 B | 7.29.6 | Evitar regresión de resolución de helpers |
+| Build/tooling | minimatch | 2 M | 11.0.8 | Major; validar ESLint y Node |
+| Build/tooling | glob | 1 M | 14.0.6 | Major; validar Redocly y Node |
+
+M: moderado; B: bajo. Total 42. Los grupos CLI/build no implican que sus paquetes estén excluidos de las imágenes o que no sean explotables. Priorizar los 13 avisos de runtime API/storage (12 moderados y 1 bajo). Mantener lock auténtico sin cambios en esta entrega; actualizar en incrementos pequeños, resolver un nuevo lock, probar compilación, migraciones, seguridad y E2E, auditar nuevamente. Revisar SBOM, digests, imágenes y licencias, incluidos Go y MinIO CE; riesgo residual y excepciones solo mediante decisión institucional documentada.
