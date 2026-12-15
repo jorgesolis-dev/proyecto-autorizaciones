@@ -21,3 +21,7 @@ Priorización preliminar por ruta observada, no análisis de explotabilidad ni p
 | Build/tooling | glob | 1 M | 14.0.6 | Major; validar Redocly y Node |
 
 M: moderado; B: bajo. Total 42. Los grupos CLI/build no implican que sus paquetes estén excluidos de las imágenes o que no sean explotables. Priorizar los 13 avisos de runtime API/storage (12 moderados y 1 bajo). Mantener lock auténtico sin cambios en esta entrega; actualizar en incrementos pequeños, resolver un nuevo lock, probar compilación, migraciones, seguridad y E2E, auditar nuevamente. Revisar SBOM, digests, imágenes y licencias, incluidos Go y MinIO CE; riesgo residual y excepciones solo mediante decisión institucional documentada.
+
+## Acción v0.8.5
+
+El CI v0.8.4 conserva 0 high/critical y 42 avisos. Primer lote candidato: Nest 11.1.18 de forma coherente, file-type 21.3.2 limitado al padre Nest e ip-address 10.7.4 limitado a express-rate-limit (8 avisos de runtime API). `runtime-candidate.yml` genera lock real, compila, prueba y audita en checkout aislado; el resultado no modifica main automáticamente ni supone que los avisos se hayan eliminado. Verificar versiones/resolución y revisar diff de lock antes de promoción, luego ejecutar CI P0 completo. Segundo lote: los 5 avisos de almacenamiento requieren evaluar compatibilidad MinIO con stream-json 3.x y fast-xml-parser 5.x; no forzar cambios de major sobre el SDK sin pruebas. No hay excepción institucional aprobada.

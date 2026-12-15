@@ -61,7 +61,7 @@ jobs:
       - name: Install exact resolved dependencies
         run: pnpm install --frozen-lockfile
       - name: Validate contract and compile
-        run: pnpm check:ci && node --test scripts/check-audit.test.mjs
+        run: pnpm check:ci && node --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs
       - name: Dependency audit (high or critical)
         if: success() || failure()
         run: |
@@ -141,6 +141,7 @@ jobs:
           docker compose run --rm --no-deps migrate bash -c 'python3 scripts/check_sources.py && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/smoke.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/foundations.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/registration-consumption.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/security.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/intake.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/operations.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/communications.sql && psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/closure.sql && node --test packages/database/tests/idempotency.test.mjs'
           docker compose run --rm --no-deps migrate bash scripts/bootstrap-db.sh
           docker compose run --rm --no-deps migrate bash -c 'psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/foundations.sql'
+          docker compose run --rm --no-deps migrate bash -c 'psql "$ADMIN_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/intake-api-role.sql'
       - name: Worker integration (isolated queue)
         run: |
           docker compose stop worker

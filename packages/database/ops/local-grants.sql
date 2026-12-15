@@ -58,3 +58,8 @@ GRANT SELECT,INSERT ON closure_proposals,resolutions TO nexo_api;
 GRANT UPDATE (closed_at,rejected_at,rejection_reason,duplicate_of_id) ON complaints TO nexo_api;
 GRANT EXECUTE ON FUNCTION nexo_s7_finish_sla(uuid,uuid,timestamptz,complaint_status) TO nexo_api;
 GRANT EXECUTE ON FUNCTION nexo_s7_notification_contact(uuid,uuid) TO nexo_worker;
+
+-- P0: the deferred complaint_children trigger checks existence by complaint_id.
+-- Permit that predicate only, never the encrypted patient identity or document.
+REVOKE SELECT (id,full_name_cipher,document_cipher,created_at) ON affected_patients FROM nexo_api;
+GRANT SELECT (complaint_id) ON affected_patients TO nexo_api;

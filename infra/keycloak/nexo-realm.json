@@ -9,6 +9,8 @@
   "ssoSessionIdleTimeout": 900,
   "ssoSessionMaxLifespan": 28800,
   "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyLookAheadWindow": 1,
   "otpPolicyDigits": 6,
   "otpPolicyPeriod": 30,
   "browserFlow": "nexo-browser-mfa",

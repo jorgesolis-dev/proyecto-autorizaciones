@@ -1,0 +1,54 @@
+name: P0 runtime remediation candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/runtime-candidate.yml']
+permissions:
+  contents: read
+jobs:
+  api-candidate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - name: Prepare isolated API dependency candidate
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          for (const path of ['apps/api/package.json','apps/worker/package.json','packages/backend/package.json']) {
+            const data=JSON.parse(fs.readFileSync(path,'utf8'));
+            for (const name of ['@nestjs/common','@nestjs/core','@nestjs/platform-express']) {
+              if (name in data.dependencies) data.dependencies[name]='11.1.18';
+            }
+            fs.writeFileSync(path,JSON.stringify(data,null,2)+'\n');
+          }
+          const path='package.json', data=JSON.parse(fs.readFileSync(path,'utf8'));
+          data.pnpm.overrides['@nestjs/common>file-type']='21.3.2';
+          data.pnpm.overrides['express-rate-limit>ip-address']='10.7.4';
+          fs.writeFileSync(path,JSON.stringify(data,null,2)+'\n');
+          JS
+          pnpm install --lockfile-only --no-frozen-lockfile
+          pnpm install --frozen-lockfile
+          git diff -- package.json apps/api/package.json apps/worker/package.json packages/backend/package.json pnpm-lock.yaml > runtime-candidate.patch
+      - name: Compile and test candidate
+        run: pnpm check:ci && node --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs
+      - name: Audit candidate without hiding residual findings
+        if: success() || failure()
+        run: |
+          status=0
+          pnpm audit --audit-level high --json > dependency-audit.json || status=$?
+          node scripts/check-audit.mjs dependency-audit.json "$status"
+      - name: Preserve actual candidate for review, never publish automatically
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-api-runtime-candidate
+          path: |
+            runtime-candidate.patch
+            pnpm-lock.yaml
+            dependency-audit.json
+          if-no-files-found: error

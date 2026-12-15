@@ -30,6 +30,7 @@ fi
 for f in smoke foundations registration-consumption security intake operations communications closure; do
   psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "packages/database/tests/$f.sql"
 done
+psql "$ADMIN_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/intake-api-role.sql
 node --test packages/database/tests/idempotency.test.mjs
 pnpm db:migrate
 [[ "$(psql "$MIGRATION_DATABASE_URL" -XAt -v ON_ERROR_STOP=1 -c 'SELECT count(*) FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL')" == 8 ]]

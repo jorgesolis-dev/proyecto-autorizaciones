@@ -31,3 +31,11 @@ Gate P0 cerrado; Sprint 9/P1 bloqueado. Sin datos reales.
 - Q03 In Progress: E2E/axe en espera de resultado; accesibilidad manual, UAT y cobertura crítica pendientes.
 
 Gate P0 cerrado. P1 y producción bloqueados.
+
+## v0.8.5
+
+- Q01 In Progress: reparar algoritmo TOTP y permiso de existencia de paciente; verificar suite SQL bajo rol API y las 14 E2E, sin reducir aserciones.
+- Q02 In Progress: restore de 49 tablas y ACL aprobado en v0.8.4 clean/upgrade; repetir en nueva versión. Prioridad inmediata: candidato aislado Nest/file-type/ip-address (8 avisos); storage (5 avisos) exige compatibilidad con SDK y nuevo lock. 42 avisos no aceptados, recuperación coordinada e imágenes pendientes.
+- Q03 In Progress: 3 controles axe/reflow anónimos aprobaron en v0.8.3; falta accesibilidad autenticada/manual y UAT normal/crítico.
+
+P0 cerrado; P1 bloqueado. No datos reales.
