@@ -1,0 +1,702 @@
+[
+  {
+    "operationId": "internalLogin",
+    "permission": "public.anonymous",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/auth/login"
+  },
+  {
+    "operationId": "internalCallback",
+    "permission": "public.anonymous",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/auth/callback"
+  },
+  {
+    "operationId": "getInternalSession",
+    "permission": "identity.session",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/auth/session"
+  },
+  {
+    "operationId": "internalLogout",
+    "permission": "identity.session",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/auth/logout"
+  },
+  {
+    "operationId": "getPublicCatalogs",
+    "permission": "public.anonymous",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/public/catalogs"
+  },
+  {
+    "operationId": "registrationChallenge",
+    "permission": "public.anonymous",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/public/registration-challenges"
+  },
+  {
+    "operationId": "registrationVerify",
+    "permission": "public.anonymous",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/public/registration-challenges/verify"
+  },
+  {
+    "operationId": "getRegistrationSession",
+    "permission": "public.session",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/public/registration-session"
+  },
+  {
+    "operationId": "registrationLogout",
+    "permission": "public.session",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/public/registration-session/logout"
+  },
+  {
+    "operationId": "trackingChallenge",
+    "permission": "public.anonymous",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/public/tracking-challenges"
+  },
+  {
+    "operationId": "trackingVerify",
+    "permission": "public.anonymous",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/public/tracking-challenges/verify"
+  },
+  {
+    "operationId": "getTrackingSession",
+    "permission": "public.session",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/public/tracking-session"
+  },
+  {
+    "operationId": "trackingLogout",
+    "permission": "public.session",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/public/tracking-session/logout"
+  },
+  {
+    "operationId": "createRegistrationUpload",
+    "permission": "public.session",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/public/uploads"
+  },
+  {
+    "operationId": "getRegistrationUpload",
+    "permission": "public.session",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/public/uploads/{attachmentId}"
+  },
+  {
+    "operationId": "createComplaint",
+    "permission": "public.session",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/public/complaints"
+  },
+  {
+    "operationId": "getPublicComplaint",
+    "permission": "public.session",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/public/complaints/{number}"
+  },
+  {
+    "operationId": "downloadPublicAttachment",
+    "permission": "public.session",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/public/attachments/{attachmentId}/download"
+  },
+  {
+    "operationId": "createTrackingUpload",
+    "permission": "public.session",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/public/complaints/{number}/uploads"
+  },
+  {
+    "operationId": "getTrackingUpload",
+    "permission": "public.session",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/public/complaints/{number}/uploads/{attachmentId}"
+  },
+  {
+    "operationId": "respondToInformation",
+    "permission": "public.session",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/public/complaints/{number}/information-responses"
+  },
+  {
+    "operationId": "listComplaints",
+    "permission": "complaints.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints"
+  },
+  {
+    "operationId": "getComplaint",
+    "permission": "complaints.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}"
+  },
+  {
+    "operationId": "reviewComplaint",
+    "permission": "complaints.review",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/review"
+  },
+  {
+    "operationId": "listClassifications",
+    "permission": "classification.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/classifications"
+  },
+  {
+    "operationId": "classifyComplaint",
+    "permission": "classification.write",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/classifications"
+  },
+  {
+    "operationId": "listRisks",
+    "permission": "risk.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/risks"
+  },
+  {
+    "operationId": "markRisk",
+    "permission": "risk.write",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/risks"
+  },
+  {
+    "operationId": "clearRisk",
+    "permission": "risk.clear",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/risks/{riskId}/clear"
+  },
+  {
+    "operationId": "listAssignments",
+    "permission": "assignments.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/assignments"
+  },
+  {
+    "operationId": "assignComplaint",
+    "permission": "assignments.write",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/assignments"
+  },
+  {
+    "operationId": "acceptAssignment",
+    "permission": "assignments.accept",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/assignments/{assignmentId}/accept"
+  },
+  {
+    "operationId": "rejectAssignment",
+    "permission": "assignments.reject",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/assignments/{assignmentId}/reject"
+  },
+  {
+    "operationId": "listReports",
+    "permission": "reports.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/reports"
+  },
+  {
+    "operationId": "createAreaReport",
+    "permission": "reports.write",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/assignments/{assignmentId}/reports"
+  },
+  {
+    "operationId": "returnAssignment",
+    "permission": "assignments.return",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/assignments/{assignmentId}/return"
+  },
+  {
+    "operationId": "listInternalNotes",
+    "permission": "notes.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/notes"
+  },
+  {
+    "operationId": "createInternalNote",
+    "permission": "notes.write",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/notes"
+  },
+  {
+    "operationId": "listPublicMessages",
+    "permission": "messages.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/messages"
+  },
+  {
+    "operationId": "publishNotice",
+    "permission": "messages.notice",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/notices"
+  },
+  {
+    "operationId": "listInformationRequests",
+    "permission": "information.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/information-requests"
+  },
+  {
+    "operationId": "requestInformation",
+    "permission": "information.write",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/information-requests"
+  },
+  {
+    "operationId": "cancelInformationRequest",
+    "permission": "information.write",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/internal/information-requests/{requestId}/cancel"
+  },
+  {
+    "operationId": "listResponseVersions",
+    "permission": "responses.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/response-versions"
+  },
+  {
+    "operationId": "createResponseVersion",
+    "permission": "responses.write",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/response-versions"
+  },
+  {
+    "operationId": "listResponseApprovals",
+    "permission": "approvals.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/response-versions/{responseId}/approvals"
+  },
+  {
+    "operationId": "approveResponse",
+    "permission": "approvals.decide",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/response-versions/{responseId}/approvals"
+  },
+  {
+    "operationId": "publishResponse",
+    "permission": "responses.publish",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/response-versions/{responseId}/publish"
+  },
+  {
+    "operationId": "listClosureProposals",
+    "permission": "closures.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/closure-proposals"
+  },
+  {
+    "operationId": "proposeClosure",
+    "permission": "closures.propose",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/closure-proposals"
+  },
+  {
+    "operationId": "listClosureApprovals",
+    "permission": "approvals.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/closure-proposals/{proposalId}/approvals"
+  },
+  {
+    "operationId": "approveClosure",
+    "permission": "approvals.decide",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/closure-proposals/{proposalId}/approvals"
+  },
+  {
+    "operationId": "closeComplaint",
+    "permission": "closures.execute",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/close"
+  },
+  {
+    "operationId": "rejectComplaint",
+    "permission": "complaints.reject",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/reject"
+  },
+  {
+    "operationId": "listRepresentations",
+    "permission": "representation.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/representations"
+  },
+  {
+    "operationId": "decideRepresentation",
+    "permission": "representation.decide",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/representations/{representationId}/decisions"
+  },
+  {
+    "operationId": "listInternalAttachments",
+    "permission": "attachments.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/attachments"
+  },
+  {
+    "operationId": "createInternalAttachment",
+    "permission": "attachments.write",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/complaints/{complaintId}/attachments"
+  },
+  {
+    "operationId": "downloadInternalAttachment",
+    "permission": "attachments.download",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/attachments/{attachmentId}/download"
+  },
+  {
+    "operationId": "listAttachmentGrants",
+    "permission": "attachments.grant",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/attachments/{attachmentId}/grants"
+  },
+  {
+    "operationId": "grantAttachment",
+    "permission": "attachments.grant",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/attachments/{attachmentId}/grants"
+  },
+  {
+    "operationId": "revokeAttachmentGrant",
+    "permission": "attachments.grant",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/attachment-grants/{grantId}/revoke"
+  },
+  {
+    "operationId": "listSlaObjectives",
+    "permission": "sla.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/complaints/{complaintId}/sla-objectives"
+  },
+  {
+    "operationId": "listAlerts",
+    "permission": "alerts.read",
+    "priority": "P0",
+    "method": "GET",
+    "path": "/api/v1/internal/alerts"
+  },
+  {
+    "operationId": "ackAlert",
+    "permission": "alerts.ack",
+    "priority": "P0",
+    "method": "POST",
+    "path": "/api/v1/internal/alerts/{alertId}/acknowledge"
+  },
+  {
+    "operationId": "getDashboard",
+    "permission": "reporting.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/dashboard"
+  },
+  {
+    "operationId": "listAuditEvents",
+    "permission": "audit.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/audit-events"
+  },
+  {
+    "operationId": "createExport",
+    "permission": "exports.create",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/internal/exports"
+  },
+  {
+    "operationId": "getExport",
+    "permission": "exports.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/exports/{exportId}"
+  },
+  {
+    "operationId": "downloadExport",
+    "permission": "exports.download",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/exports/{exportId}/download"
+  },
+  {
+    "operationId": "listAdminSites",
+    "permission": "admin.sites.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/sites"
+  },
+  {
+    "operationId": "createAdminSite",
+    "permission": "admin.sites.write",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/internal/admin/sites"
+  },
+  {
+    "operationId": "getAdminSite",
+    "permission": "admin.sites.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/sites/{id}"
+  },
+  {
+    "operationId": "updateAdminSite",
+    "permission": "admin.sites.write",
+    "priority": "P1",
+    "method": "PATCH",
+    "path": "/api/v1/internal/admin/sites/{id}"
+  },
+  {
+    "operationId": "listAdminServices",
+    "permission": "admin.services.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/services"
+  },
+  {
+    "operationId": "createAdminService",
+    "permission": "admin.services.write",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/internal/admin/services"
+  },
+  {
+    "operationId": "getAdminService",
+    "permission": "admin.services.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/services/{id}"
+  },
+  {
+    "operationId": "updateAdminService",
+    "permission": "admin.services.write",
+    "priority": "P1",
+    "method": "PATCH",
+    "path": "/api/v1/internal/admin/services/{id}"
+  },
+  {
+    "operationId": "listAdminAreas",
+    "permission": "admin.areas.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/areas"
+  },
+  {
+    "operationId": "createAdminArea",
+    "permission": "admin.areas.write",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/internal/admin/areas"
+  },
+  {
+    "operationId": "getAdminArea",
+    "permission": "admin.areas.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/areas/{id}"
+  },
+  {
+    "operationId": "updateAdminArea",
+    "permission": "admin.areas.write",
+    "priority": "P1",
+    "method": "PATCH",
+    "path": "/api/v1/internal/admin/areas/{id}"
+  },
+  {
+    "operationId": "listAdminCategorys",
+    "permission": "admin.categories.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/categories"
+  },
+  {
+    "operationId": "createAdminCategory",
+    "permission": "admin.categories.write",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/internal/admin/categories"
+  },
+  {
+    "operationId": "getAdminCategory",
+    "permission": "admin.categories.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/categories/{id}"
+  },
+  {
+    "operationId": "updateAdminCategory",
+    "permission": "admin.categories.write",
+    "priority": "P1",
+    "method": "PATCH",
+    "path": "/api/v1/internal/admin/categories/{id}"
+  },
+  {
+    "operationId": "listAdminUsers",
+    "permission": "admin.users.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/users"
+  },
+  {
+    "operationId": "createAdminUser",
+    "permission": "admin.users.write",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/internal/admin/users"
+  },
+  {
+    "operationId": "getAdminUser",
+    "permission": "admin.users.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/users/{id}"
+  },
+  {
+    "operationId": "updateAdminUser",
+    "permission": "admin.users.write",
+    "priority": "P1",
+    "method": "PATCH",
+    "path": "/api/v1/internal/admin/users/{id}"
+  },
+  {
+    "operationId": "listAdminRoles",
+    "permission": "admin.access.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/roles"
+  },
+  {
+    "operationId": "listAdminPermissions",
+    "permission": "admin.access.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/permissions"
+  },
+  {
+    "operationId": "getUserAccess",
+    "permission": "admin.access.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/users/{id}/access"
+  },
+  {
+    "operationId": "replaceUserAccess",
+    "permission": "admin.access.write",
+    "priority": "P1",
+    "method": "PUT",
+    "path": "/api/v1/internal/admin/users/{id}/access"
+  },
+  {
+    "operationId": "getRoleAccess",
+    "permission": "admin.access.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/roles/{id}/permissions"
+  },
+  {
+    "operationId": "replaceRoleAccess",
+    "permission": "admin.access.write",
+    "priority": "P1",
+    "method": "PUT",
+    "path": "/api/v1/internal/admin/roles/{id}/permissions"
+  },
+  {
+    "operationId": "listCalendars",
+    "permission": "admin.sla.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/business-calendars"
+  },
+  {
+    "operationId": "createCalendarRevision",
+    "permission": "admin.sla.write",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/internal/admin/business-calendars"
+  },
+  {
+    "operationId": "listSlaPolicys",
+    "permission": "admin.sla.read",
+    "priority": "P1",
+    "method": "GET",
+    "path": "/api/v1/internal/admin/sla-policies"
+  },
+  {
+    "operationId": "createSlaPolicyRevision",
+    "permission": "admin.sla.write",
+    "priority": "P1",
+    "method": "POST",
+    "path": "/api/v1/internal/admin/sla-policies"
+  }
+]

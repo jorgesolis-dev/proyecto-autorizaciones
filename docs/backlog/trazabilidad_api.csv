@@ -1,0 +1,101 @@
+﻿operationId,method,path,priority,permission,abac,story,sprint
+internalLogin,GET,/api/v1/internal/auth/login,P0,public.anonymous,Sin sesión; controles antiabuso y Origin en comandos.,A01,2
+internalCallback,GET,/api/v1/internal/auth/callback,P0,public.anonymous,Sin sesión; controles antiabuso y Origin en comandos.,A01,2
+getInternalSession,GET,/api/v1/internal/auth/session,P0,identity.session,Sesión y audiencia válidas; ámbito y proyección autorizados.,A01,2
+internalLogout,POST,/api/v1/internal/auth/logout,P0,identity.session,Sesión y audiencia válidas; ámbito y proyección autorizados.,A01,2
+getPublicCatalogs,GET,/api/v1/public/catalogs,P0,public.anonymous,Sin sesión; controles antiabuso y Origin en comandos.,P01,3
+registrationChallenge,POST,/api/v1/public/registration-challenges,P0,public.anonymous,Sin sesión; controles antiabuso y Origin en comandos.,P02,3
+registrationVerify,POST,/api/v1/public/registration-challenges/verify,P0,public.anonymous,Sin sesión; controles antiabuso y Origin en comandos.,P02,3
+getRegistrationSession,GET,/api/v1/public/registration-session,P0,public.session,Sesión y audiencia válidas; ámbito y proyección autorizados.,P02,3
+registrationLogout,POST,/api/v1/public/registration-session/logout,P0,public.session,Sesión y audiencia válidas; ámbito y proyección autorizados.,P02,3
+trackingChallenge,POST,/api/v1/public/tracking-challenges,P0,public.anonymous,Sin sesión; controles antiabuso y Origin en comandos.,P02,3
+trackingVerify,POST,/api/v1/public/tracking-challenges/verify,P0,public.anonymous,Sin sesión; controles antiabuso y Origin en comandos.,P02,3
+getTrackingSession,GET,/api/v1/public/tracking-session,P0,public.session,Sesión y audiencia válidas; ámbito y proyección autorizados.,P02,3
+trackingLogout,POST,/api/v1/public/tracking-session/logout,P0,public.session,Sesión y audiencia válidas; ámbito y proyección autorizados.,P02,3
+createRegistrationUpload,POST,/api/v1/public/uploads,P0,public.session,"Sesión REGISTRO; solo GENERAL, ADMINISTRATIVO o REPRESENTACION según declaración; clasificación real en servidor; cuota y cuarentena.",P03,3
+getRegistrationUpload,GET,/api/v1/public/uploads/{attachmentId},P0,public.session,Carga propia de sesión REGISTRO; no descarga en cuarentena.,P03,3
+createComplaint,POST,/api/v1/public/complaints,P0,public.session,Email coincide con destino verificado; sede/servicio válidos; cargas propias y no vinculadas; privacidad vigente.,P04,4
+getPublicComplaint,GET,/api/v1/public/complaints/{number},P0,public.session,Sesión SEGUIMIENTO del mismo número; representación y scopes por campo; proyección externa explícita.,P05,4
+downloadPublicAttachment,GET,/api/v1/public/attachments/{attachmentId}/download,P0,public.session,Mismo reclamo; LIMPIO; EXTERNA y autorización de paciente/representación; auditar antes de transmitir.,P05,4
+createTrackingUpload,POST,/api/v1/public/complaints/{number}/uploads,P1,public.session,"Mismo reclamo, solicitud abierta, cuota; asociar temporalmente a sesión SEGUIMIENTO; pendiente ajuste DB para vínculo de solicitud.",I02,9
+getTrackingUpload,GET,/api/v1/public/complaints/{number}/uploads/{attachmentId},P1,public.session,Mismo reclamo y sesión de carga; no exponer otros adjuntos.,I02,9
+respondToInformation,POST,/api/v1/public/complaints/{number}/information-responses,P1,public.session,"Mismo caso, representación válida si aplica, solicitud ABIERTA y cargas propias; lock agregado y solicitud, transición a resume_status, no aceptar doble respuesta.",I02,9
+listComplaints,GET,/api/v1/internal/complaints,P0,complaints.read,"Filtrar sede/área/usuario/sensibilidad antes de paginar. Orden receivedAt DESC, id DESC. No PII ni texto original.",A05,3
+getComplaint,GET,/api/v1/internal/complaints/{complaintId},P0,complaints.read,"Recurso visible; omitir propiedades restringidas, auditar acceso sensible; acciones sugeridas no sustituyen permisos.",A05,3
+reviewComplaint,POST,/api/v1/internal/complaints/{complaintId}/review,P0,complaints.review,"Caso visible y modificable, ámbito sede/área y sensibilidad, estado permitido.",A05,3
+listClassifications,GET,/api/v1/internal/complaints/{complaintId}/classifications,P0,classification.read,Caso visible y ámbito específico; autorización antes de paginar.,G01,4
+classifyComplaint,POST,/api/v1/internal/complaints/{complaintId}/classifications,P0,classification.write,"Caso visible y modificable, ámbito sede/área y sensibilidad, estado permitido.",G01,4
+listRisks,GET,/api/v1/internal/complaints/{complaintId}/risks,P0,risk.read,Caso visible y ámbito específico; autorización antes de paginar.,G01,4
+markRisk,POST,/api/v1/internal/complaints/{complaintId}/risks,P0,risk.write,"Caso visible y modificable, ámbito sede/área y sensibilidad, estado permitido.",G01,4
+clearRisk,POST,/api/v1/internal/risks/{riskId}/clear,P0,risk.clear,Supervisor autorizado por especialidad; no retirar riesgo actual sin validación institucional.,G01,4
+listAssignments,GET,/api/v1/internal/complaints/{complaintId}/assignments,P0,assignments.read,Caso visible y ámbito específico; autorización antes de paginar.,G02,5
+assignComplaint,POST,/api/v1/internal/complaints/{complaintId}/assignments,P0,assignments.write,"Caso visible y modificable, ámbito sede/área y sensibilidad, estado permitido.",G02,5
+acceptAssignment,POST,/api/v1/internal/assignments/{assignmentId}/accept,P0,assignments.accept,"Asignación vigente PENDIENTE, responsable o miembro autorizado del área.",G02,5
+rejectAssignment,POST,/api/v1/internal/assignments/{assignmentId}/reject,P0,assignments.reject,Asignación vigente PENDIENTE y área autorizada; razón obligatoria.,G02,5
+listReports,GET,/api/v1/internal/complaints/{complaintId}/reports,P0,reports.read,Caso visible y ámbito específico; autorización antes de paginar.,G03,5
+createAreaReport,POST,/api/v1/internal/assignments/{assignmentId}/reports,P0,reports.write,"Asignación aceptada, vigente, mismo ámbito; no publicar externamente.",G03,5
+returnAssignment,POST,/api/v1/internal/assignments/{assignmentId}/return,P0,assignments.return,"Asignación aceptada vigente, área autorizada, informe registrado.",G03,5
+listInternalNotes,GET,/api/v1/internal/complaints/{complaintId}/notes,P0,notes.read,Caso visible y ámbito específico; autorización antes de paginar.,R01,6
+createInternalNote,POST,/api/v1/internal/complaints/{complaintId}/notes,P0,notes.write,"Caso visible y modificable, ámbito sede/área y sensibilidad, estado permitido.",R01,6
+listPublicMessages,GET,/api/v1/internal/complaints/{complaintId}/messages,P0,messages.read,Caso visible y ámbito específico; autorización antes de paginar.,R01,6
+publishNotice,POST,/api/v1/internal/complaints/{complaintId}/notices,P0,messages.notice,"Caso visible y modificable, ámbito sede/área y sensibilidad, estado permitido.",R01,6
+listInformationRequests,GET,/api/v1/internal/complaints/{complaintId}/information-requests,P1,information.read,Caso visible y ámbito específico; autorización antes de paginar.,I02,9
+requestInformation,POST,/api/v1/internal/complaints/{complaintId}/information-requests,P1,information.write,"Caso visible y modificable, ámbito sede/área y sensibilidad, estado permitido.",I02,9
+cancelInformationRequest,POST,/api/v1/internal/information-requests/{requestId}/cancel,P1,information.write,"Caso visible y modificable, ámbito sede/área y sensibilidad, estado permitido.",I02,9
+listResponseVersions,GET,/api/v1/internal/complaints/{complaintId}/response-versions,P0,responses.read,Caso visible y ámbito específico; autorización antes de paginar.,R02,6
+createResponseVersion,POST,/api/v1/internal/complaints/{complaintId}/response-versions,P0,responses.write,"Caso visible y modificable, ámbito sede/área y sensibilidad, estado permitido.",R02,6
+listResponseApprovals,GET,/api/v1/internal/response-versions/{responseId}/approvals,P0,approvals.read,Caso visible y ámbito específico; autorización antes de paginar.,R03,6
+approveResponse,POST,/api/v1/internal/response-versions/{responseId}/approvals,P0,approvals.decide,"Grant especializado activo por sede y scope, autor distinto, revisión material vigente y caso accesible.",R03,6
+publishResponse,POST,/api/v1/internal/response-versions/{responseId}/publish,P0,responses.publish,"EN_GESTION, versión no publicada y vigente; verificar todas las decisiones por scope y representación; autor no autoaprueba.",R03,6
+listClosureProposals,GET,/api/v1/internal/complaints/{complaintId}/closure-proposals,P0,closures.read,Caso visible y ámbito específico; autorización antes de paginar.,R04,7
+proposeClosure,POST,/api/v1/internal/complaints/{complaintId}/closure-proposals,P0,closures.propose,"Caso visible y modificable, ámbito sede/área y sensibilidad, estado permitido.",R04,7
+listClosureApprovals,GET,/api/v1/internal/closure-proposals/{proposalId}/approvals,P0,approvals.read,Caso visible y ámbito específico; autorización antes de paginar.,R04,7
+approveClosure,POST,/api/v1/internal/closure-proposals/{proposalId}/approvals,P0,approvals.decide,Grant especializado activo por sede y scope; revisión vigente; no autoaprobación; separado de respuesta.,R04,7
+closeComplaint,POST,/api/v1/internal/complaints/{complaintId}/close,P0,closures.execute,"Operador caso simple o supervisor autorizado; RESPONDIDO normalmente; propuesta vigente, aprobaciones y resolución.",R05,7
+rejectComplaint,POST,/api/v1/internal/complaints/{complaintId}/reject,P0,complaints.reject,"EN_REVISION, motivo; supervisor según sensibilidad; duplicado visible y sin ciclos. No rechazar riesgo crítico para eludir revisión.",R05,7
+listRepresentations,GET,/api/v1/internal/complaints/{complaintId}/representations,P0,representation.read,Caso visible y ámbito específico; autorización antes de paginar.,G04,5
+decideRepresentation,POST,/api/v1/internal/representations/{representationId}/decisions,P0,representation.decide,"Usuario con competencia institucional y evidencia autorizada; validar scope, expiración y vínculo; revocar accesos externos de inmediato.",G04,5
+listInternalAttachments,GET,/api/v1/internal/complaints/{complaintId}/attachments,P0,attachments.read,Caso visible y ámbito específico; autorización antes de paginar.,G05,5
+createInternalAttachment,POST,/api/v1/internal/complaints/{complaintId}/attachments,P0,attachments.write,Caso editable; solo EXTERNA con autorización explícita de divulgación; REPRESENTACION siempre RESTRINGIDA; cuarentena.,G05,5
+downloadInternalAttachment,GET,/api/v1/internal/attachments/{attachmentId}/download,P0,attachments.download,"Caso visible, LIMPIO, visibilidad y grant específico vigente si restringido; auditar antes de streaming.",G05,5
+listAttachmentGrants,GET,/api/v1/internal/attachments/{attachmentId}/grants,P0,attachments.grant,Caso visible y ámbito específico; autorización antes de paginar.,G05,5
+grantAttachment,POST,/api/v1/internal/attachments/{attachmentId}/grants,P0,attachments.grant,"Concedente autorizado, destinatario activo y ámbito permitido; grant no amplía acceso al caso.",G05,5
+revokeAttachmentGrant,POST,/api/v1/internal/attachment-grants/{grantId}/revoke,P0,attachments.grant,"Caso visible y modificable, ámbito sede/área y sensibilidad, estado permitido.",G05,5
+listSlaObjectives,GET,/api/v1/internal/complaints/{complaintId}/sla-objectives,P0,sla.read,Caso visible y ámbito específico; autorización antes de paginar.,G06,5
+listAlerts,GET,/api/v1/internal/alerts,P0,alerts.read,Solo alertas de casos autorizados; no equiparar email con acuse humano.,G06,5
+ackAlert,POST,/api/v1/internal/alerts/{alertId}/acknowledge,P0,alerts.ack,Destinatario o supervisor autorizado en ámbito; no resuelve reclamo ni SLA.,G06,5
+getDashboard,GET,/api/v1/internal/dashboard,P1,reporting.read,Filtrar universo autorizado antes de agregar; contar casos distintos; no PII.,I06,10
+listAuditEvents,GET,/api/v1/internal/audit-events,P1,audit.read,"Ámbito del auditor, no payloads sensibles; auditar consulta.",I07,10
+createExport,POST,/api/v1/internal/exports,P1,exports.create,Ámbito autorizado y step-up si política; sin PII por defecto. Revalidar al generar y descargar.,I08,10
+getExport,GET,/api/v1/internal/exports/{exportId},P1,exports.read,Solicitante y ámbito vigente; expiración.,I08,10
+downloadExport,GET,/api/v1/internal/exports/{exportId}/download,P1,exports.download,"Solicitante, ámbito vigente, job completo, no expirado; auditar descarga; evitar fórmulas CSV.",I08,10
+listAdminSites,GET,/api/v1/internal/admin/sites,P1,admin.sites.read,Configuración autorizada; sin acceso implícito a reclamos.,I03,9
+createAdminSite,POST,/api/v1/internal/admin/sites,P1,admin.sites.write,"Configuración autorizada, alcance y unicidad; usuario nuevo sin privilegios.",I03,9
+getAdminSite,GET,/api/v1/internal/admin/sites/{id},P1,admin.sites.read,Sesión y audiencia válidas; ámbito y proyección autorizados.,I03,9
+updateAdminSite,PATCH,/api/v1/internal/admin/sites/{id},P1,admin.sites.write,No borrar históricos; desactivación segura; cambios de usuario revocan sesiones según política.,I03,9
+listAdminServices,GET,/api/v1/internal/admin/services,P1,admin.services.read,Configuración autorizada; sin acceso implícito a reclamos.,I03,9
+createAdminService,POST,/api/v1/internal/admin/services,P1,admin.services.write,"Configuración autorizada, alcance y unicidad; usuario nuevo sin privilegios.",I03,9
+getAdminService,GET,/api/v1/internal/admin/services/{id},P1,admin.services.read,Sesión y audiencia válidas; ámbito y proyección autorizados.,I03,9
+updateAdminService,PATCH,/api/v1/internal/admin/services/{id},P1,admin.services.write,No borrar históricos; desactivación segura; cambios de usuario revocan sesiones según política.,I03,9
+listAdminAreas,GET,/api/v1/internal/admin/areas,P1,admin.areas.read,Configuración autorizada; sin acceso implícito a reclamos.,I03,9
+createAdminArea,POST,/api/v1/internal/admin/areas,P1,admin.areas.write,"Configuración autorizada, alcance y unicidad; usuario nuevo sin privilegios.",I03,9
+getAdminArea,GET,/api/v1/internal/admin/areas/{id},P1,admin.areas.read,Sesión y audiencia válidas; ámbito y proyección autorizados.,I03,9
+updateAdminArea,PATCH,/api/v1/internal/admin/areas/{id},P1,admin.areas.write,No borrar históricos; desactivación segura; cambios de usuario revocan sesiones según política.,I03,9
+listAdminCategorys,GET,/api/v1/internal/admin/categories,P1,admin.categories.read,Configuración autorizada; sin acceso implícito a reclamos.,I03,9
+createAdminCategory,POST,/api/v1/internal/admin/categories,P1,admin.categories.write,"Configuración autorizada, alcance y unicidad; usuario nuevo sin privilegios.",I03,9
+getAdminCategory,GET,/api/v1/internal/admin/categories/{id},P1,admin.categories.read,Sesión y audiencia válidas; ámbito y proyección autorizados.,I03,9
+updateAdminCategory,PATCH,/api/v1/internal/admin/categories/{id},P1,admin.categories.write,No borrar históricos; desactivación segura; cambios de usuario revocan sesiones según política.,I03,9
+listAdminUsers,GET,/api/v1/internal/admin/users,P1,admin.users.read,Configuración autorizada; sin acceso implícito a reclamos.,I04,10
+createAdminUser,POST,/api/v1/internal/admin/users,P1,admin.users.write,"Configuración autorizada, alcance y unicidad; usuario nuevo sin privilegios.",I04,10
+getAdminUser,GET,/api/v1/internal/admin/users/{id},P1,admin.users.read,Sesión y audiencia válidas; ámbito y proyección autorizados.,I04,10
+updateAdminUser,PATCH,/api/v1/internal/admin/users/{id},P1,admin.users.write,No borrar históricos; desactivación segura; cambios de usuario revocan sesiones según política.,I04,10
+listAdminRoles,GET,/api/v1/internal/admin/roles,P1,admin.access.read,Sesión y audiencia válidas; ámbito y proyección autorizados.,I04,10
+listAdminPermissions,GET,/api/v1/internal/admin/permissions,P1,admin.access.read,Sesión y audiencia válidas; ámbito y proyección autorizados.,I04,10
+getUserAccess,GET,/api/v1/internal/admin/users/{id}/access,P1,admin.access.read,Sesión y audiencia válidas; ámbito y proyección autorizados.,I04,10
+replaceUserAccess,PUT,/api/v1/internal/admin/users/{id}/access,P1,admin.access.write,"Administrador con autorización de delegación; impedir autoelevación, ámbito ajeno, pérdida del último administrador; revocar sesiones afectadas, auditar.",I04,10
+getRoleAccess,GET,/api/v1/internal/admin/roles/{id}/permissions,P1,admin.access.read,Sesión y audiencia válidas; ámbito y proyección autorizados.,I04,10
+replaceRoleAccess,PUT,/api/v1/internal/admin/roles/{id}/permissions,P1,admin.access.write,"Administrador con autorización de delegación; impedir autoelevación, ámbito ajeno, pérdida del último administrador; revocar sesiones afectadas, auditar.",I04,10
+listCalendars,GET,/api/v1/internal/admin/business-calendars,P1,admin.sla.read,Sesión y audiencia válidas; ámbito y proyección autorizados.,I05,10
+createCalendarRevision,POST,/api/v1/internal/admin/business-calendars,P1,admin.sla.write,"Configuración autorizada; lock clave natural; ventanas sin superposición, unidad/calendario compatibles; nueva revisión, no alterar históricos; activar política y retirar anterior atómicamente.",I05,10
+listSlaPolicys,GET,/api/v1/internal/admin/sla-policies,P1,admin.sla.read,Sesión y audiencia válidas; ámbito y proyección autorizados.,I05,10
+createSlaPolicyRevision,POST,/api/v1/internal/admin/sla-policies,P1,admin.sla.write,"Configuración autorizada; lock clave natural; ventanas sin superposición, unidad/calendario compatibles; nueva revisión, no alterar históricos; activar política y retirar anterior atómicamente.",I05,10
