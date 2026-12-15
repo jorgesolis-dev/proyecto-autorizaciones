@@ -4,7 +4,7 @@ import nodemailer from 'nodemailer';
 type Job={id:string;kind:string;payload:unknown;lease_token:string;attempts:number;max_attempts:number};
 const smtp=nodemailer.createTransport({host:'mailpit',port:1025,secure:false,ignoreTLS:true,connectionTimeout:4000,greetingTimeout:4000,socketTimeout:8000});
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const mailKinds=['notification.generic','external.otp','response.published','notice.published'];
+const mailKinds=['notification.generic','external.otp','response.published','notice.published','complaint.closed','complaint.rejected'];
 const demoRecipient=/^[a-z0-9._-]{1,64}@example\.invalid$/i;
 // Only registered handlers; unknown jobs fail visibly. No OTP/plain clinical data supported yet.
 export async function deliver(job:Job):Promise<'DONE'|'MAIL'|'INVALID'>{
@@ -47,8 +47,8 @@ export class JobProcessor implements OnModuleInit, OnModuleDestroy{
  });}
  async receipt(job:Job):Promise<'DONE'|'MAIL'|'INVALID'> {
   const p=job.payload;if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==1)return 'INVALID';
-  if((job.kind==='response.published'||job.kind==='notice.published')&&Object.keys(p).length===1){
-   const contact=(await this.db.client.$queryRaw<{complaint_id:string;email_cipher:Uint8Array}[]>`SELECT * FROM nexo_s6_notification_contact(${job.id}::uuid,${job.lease_token}::uuid)`)[0];if(!contact)return 'DONE';
+  if(['response.published','notice.published','complaint.closed','complaint.rejected'].includes(job.kind)&&Object.keys(p).length===1){
+   const contact=(job.kind==='complaint.closed'||job.kind==='complaint.rejected'?await this.db.client.$queryRaw<{complaint_id:string;email_cipher:Uint8Array}[]>`SELECT * FROM nexo_s7_notification_contact(${job.id}::uuid,${job.lease_token}::uuid)`:await this.db.client.$queryRaw<{complaint_id:string;email_cipher:Uint8Array}[]>`SELECT * FROM nexo_s6_notification_contact(${job.id}::uuid,${job.lease_token}::uuid)`)[0];if(!contact)return 'DONE';
    const recipient=normalizeEmail(unseal(receiptKey(),'claimant-email',contact.complaint_id,contact.email_cipher));if(!recipient)return 'INVALID';
    const result=await smtp.sendMail({from:'notificaciones@example.invalid',to:recipient,subject:'Aviso institucional de prueba',text:'Hay una actualización disponible. Ingresá al portal institucional por tu cuenta. Mensaje sintético de prueba.',messageId:`<nexo-${job.id}@example.invalid>`});if(result.accepted.length!==1)throw Error('SMTP_NOT_ACCEPTED');return 'MAIL';
   }
@@ -67,7 +67,7 @@ export class JobProcessor implements OnModuleInit, OnModuleDestroy{
   }return 'INVALID';
  }
  async routeAlert(job:Job):Promise<'DONE'|'INVALID'>{const p=job.payload;if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==1||!('alertId' in p)||typeof p.alertId!=='string'||!UUID.test(p.alertId))return 'INVALID';const id=p.alertId;await this.db.client.$queryRaw`SELECT nexo_route_alert(${job.id}::uuid,${job.lease_token}::uuid,${id}::uuid)`;return 'DONE';}
- async tick(){if(Date.now()-this.lastSla>=60000){await this.db.client.$queryRaw`SELECT nexo_sla_tick()`;this.lastSla=Date.now();}await this.db.client.$executeRaw`UPDATE verification_challenges SET delivery_cipher=NULL WHERE delivery_cipher IS NOT NULL AND expires_at<=now()`;await this.db.client.$executeRaw`DELETE FROM otp_requests WHERE created_at<now()-interval '24 hours'`;await this.dispatch();await this.recover();const job=await this.claim();if(job){let result:'DONE'|'MAIL'|'INVALID';try{result=await (['external.otp','attachment.scan','response.published','notice.published'].includes(job.kind)?this.receipt(job):job.kind==='sla.alert.created'?this.routeAlert(job):deliver(job));}catch{await this.finish(job,false,mailKinds.includes(job.kind),'DELIVERY_FAILED');this.lastSuccess=Date.now();return;}
+ async tick(){if(Date.now()-this.lastSla>=60000){await this.db.client.$queryRaw`SELECT nexo_sla_tick()`;this.lastSla=Date.now();}await this.db.client.$executeRaw`UPDATE verification_challenges SET delivery_cipher=NULL WHERE delivery_cipher IS NOT NULL AND expires_at<=now()`;await this.db.client.$executeRaw`DELETE FROM otp_requests WHERE created_at<now()-interval '24 hours'`;await this.dispatch();await this.recover();const job=await this.claim();if(job){let result:'DONE'|'MAIL'|'INVALID';try{result=await (['external.otp','attachment.scan','response.published','notice.published','complaint.closed','complaint.rejected'].includes(job.kind)?this.receipt(job):job.kind==='sla.alert.created'?this.routeAlert(job):deliver(job));}catch{await this.finish(job,false,mailKinds.includes(job.kind),'DELIVERY_FAILED');this.lastSuccess=Date.now();return;}
    await this.finish(job,result!=='INVALID',result==='MAIL'||job.kind==='notification.generic',result==='INVALID'?'INVALID_HANDLER_OR_PAYLOAD':null,result==='INVALID');
   }this.lastSuccess=Date.now();}
 }

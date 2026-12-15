@@ -52,3 +52,9 @@ GRANT INSERT ON response_versions TO nexo_api;
 GRANT UPDATE (published_at,published_by_id) ON response_versions TO nexo_api;
 GRANT EXECUTE ON FUNCTION nexo_complete_first_response(uuid) TO nexo_api;
 GRANT EXECUTE ON FUNCTION nexo_s6_notification_contact(uuid,uuid) TO nexo_worker;
+
+-- Sprint 7: immutable closure snapshots and resolutions; no direct SLA writes.
+GRANT SELECT,INSERT ON closure_proposals,resolutions TO nexo_api;
+GRANT UPDATE (closed_at,rejected_at,rejection_reason,duplicate_of_id) ON complaints TO nexo_api;
+GRANT EXECUTE ON FUNCTION nexo_s7_finish_sla(uuid,uuid,timestamptz,complaint_status) TO nexo_api;
+GRANT EXECUTE ON FUNCTION nexo_s7_notification_contact(uuid,uuid) TO nexo_worker;

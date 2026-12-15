@@ -1,7 +1,6 @@
-import {choice,object,text} from './intake-core.js';
+import {choice,object,text,sensitivities} from './intake-core.js';
 import {canAccess,type Actor,type ComplaintContext} from './security-core.js';
 export const reviewScopes=['CALIDAD','CLINICA','LEGAL','PRIVACIDAD','RRHH'] as const;
-export const sensitivities=['NORMAL','SENSIBLE','CRITICA'] as const;
 export type ReviewScope=typeof reviewScopes[number];
 export const notices=['Tu reclamo está siendo revisado por el equipo institucional.','La gestión de tu reclamo continúa. Te informaremos cuando haya novedades.','Hay una respuesta institucional disponible en el portal.'] as const;
 export const noticePublished=notices[2];

@@ -1,0 +1,8 @@
+# ADR-007 — Cierre ordinario, rechazo y SLA terminal
+Estado: código incorporado; revisión institucional y ejecución integral pendientes.
+
+- S07 habilita solo RESUELTO/NO_CORRESPONDE con respuesta marcada autorizada en RESPONDIDO. Las excepciones y derivaciones legales no se implementan sin protocolo. DUPLICADO se gestiona por rechazo en EN_REVISION con referencia a otro caso visible, de la misma sede, no rechazado ni duplicado. No se descarta evidencia ni se fusionan casos.
+- Una propuesta nueva incrementa revisión material; aprobaciones de respuesta no cuentan para cierre, ni una aprobación anterior para propuesta posterior. Guardar snapshot de sensibilidad y scopes, mantener defaults restrictivos para propuestas antiguas. Revalidar epoch, rol, sede y grants en ejecución. Aprobaciones append-only y decisiones ordenadas por timestamp.
+- Transacción de cierre: insertar resolución, terminar asignación, completar objetivos RESOLUCION, cancelar obligaciones restantes sin borrar vencimientos, insertar Outbox y actualizar estado; auditoría e idempotencia por comando. Restricción diferida impide una resolución sin transición y una transición sin auditoría/Outbox. Rechazo cancela objetivos sin declarar cumplimiento; la fecha del estado terminal es inmutable. Revisión y versión pueden avanzar por revocación o acuse.
+- Outbox terminal entrega solo un aviso genérico al contacto verificado de prueba, vía lease y fencing. No incluye causa ni identificadores en correo. El portal muestra estado y timeline, no resolución clínica interna.
+- Corrección CI S06: la exportación `sensitivities` proviene únicamente de intake-core. MinIO sigue bloqueado; no se cambia a mirror no verificado.

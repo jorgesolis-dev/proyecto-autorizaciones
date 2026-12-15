@@ -2725,8 +2725,9 @@ paths:
       - Cierre
       operationId: proposeClosure
       summary: Crear propuesta de cierre
-      description: Congelar versión de respuesta, causa y resolución. Excepciones requieren razón, CALIDAD y política
-        institucional; P1 SIN_RESPUESTA bloqueado hasta política habilitada.
+      description: Congelar respuesta publicada autorizada, causa y resolución. S07 habilita RESUELTO y NO_CORRESPONDE
+        en RESPONDIDO. Excepciones, DUPLICADO como cierre, DERIVADO_LEGAL y SIN_RESPUESTA quedan bloqueados
+        hasta política institucional; duplicados se vinculan por rechazo de admisión.
       security:
       - InternalSessionCookie: []
         CsrfHeader: []
@@ -2900,8 +2901,8 @@ paths:
       - Cierre
       operationId: closeComplaint
       summary: Cerrar reclamo
-      description: Cerrar asignación y SLA pendientes, insertar resolución y pasar a CERRADO atómicamente. Excepción
-        solo con política y transición SQL compatible.
+      description: Cerrar asignación, cumplir SLA de resolución y cancelar otras obligaciones pendientes sin borrar
+        incumplimientos; insertar resolución y pasar a CERRADO atómicamente. Cierre excepcional deshabilitado en S07.
       security:
       - InternalSessionCookie: []
         CsrfHeader: []
@@ -2980,8 +2981,8 @@ paths:
         CsrfHeader: []
       x-priority: P0
       x-permission: complaints.reject
-      x-abac: EN_REVISION, motivo; supervisor según sensibilidad; duplicado visible y sin ciclos. No rechazar riesgo
-        crítico para eludir revisión.
+      x-abac: EN_REVISION, motivo, sensibilidad NORMAL, prioridad no crítica y sin riesgos activos; duplicado
+        visible de la misma sede, distinto, no rechazado ni vinculado a otro.
       responses:
         '200':
           description: Operación exitosa
@@ -7359,6 +7360,24 @@ components:
             $ref: '#/components/schemas/ReviewScope'
         resolution:
           $ref: '#/components/schemas/Resolution'
+        admissionRejection:
+          description: Motivo interno; vínculo duplicado solo si el destino sigue autorizado.
+          type: object
+          additionalProperties: false
+          properties:
+            rejectedAt:
+              type: string
+              format: date-time
+            reason:
+              type: string
+              minLength: 1
+              maxLength: 2000
+            duplicateOfId:
+              type: string
+              format: uuid
+          required:
+          - rejectedAt
+          - reason
         allowedActions:
           type: array
           items:

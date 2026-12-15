@@ -1,0 +1,8 @@
+# Runbook S07 — Cierre y rechazo (local/test)
+
+1. Completar investigación y publicar una respuesta autorizada (S06); no simular la publicación ni actualizar PostgreSQL manualmente.
+2. Crear propuesta de cierre para la respuesta publicada. Consultar versión y revisión. En caso de cambio material, volver a proponer. Registrar aprobaciones de cierre separadas por especialidad; revisor distinto y con grant vigente.
+3. Confirmar cierre; ante timeout, reintentar exactamente con la misma clave y payload en pantalla abierta. Ante 409, recargar el caso y revisar; no reenviar con clave nueva sin verificar resultado. No reabrir por SQL. Consultar resolución, propuesta y decisiones históricas.
+4. Rechazo en EN_REVISION solo normal no crítico sin riesgos; motivo obligatorio y UUID duplicado opcional de caso visible canónico de la misma sede. Verificar evidencia y competencia institucional antes de decidir. El portal debe mostrar estado terminal, no notas, causa, vínculo ni identificadores de tercero.
+5. Revisar que asignaciones estén finalizadas, objetivos de resolución cumplidos o las obligaciones restantes canceladas, incumplimientos históricos conservados, y Outbox/auditoría presentes. El worker puede entregar aviso genérico más de una vez si falla entre SMTP y confirmación; no contiene datos clínicos. No interpretar acuse como cumplimiento.
+6. Probar `psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/closure.sql` mediante migrator. Probar upgrade desde S06 con copia sintética y arranque limpio. Los tests usan rollback; no ejecutarlos en producción. Revisar el pipeline. Para MinIO, comprobar imágenes oficiales aprobadas; no exponer credenciales. Mantener gates S08.

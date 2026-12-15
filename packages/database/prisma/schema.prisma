@@ -676,6 +676,8 @@ model ResponseVersion {
 
 /// Propuesta inmutable de cierre y alcance de revisión
 model ClosureProposal {
+  visibilitySensitivity Sensitivity @map("visibility_sensitivity") @default(CRITICA)
+  reviewScopes ReviewScope[] @map("review_scopes") @default([CALIDAD, CLINICA, LEGAL, PRIVACIDAD, RRHH])
   id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
   complaintId String @db.Uuid @map("complaint_id")
   reviewRevision Int @map("review_revision")
