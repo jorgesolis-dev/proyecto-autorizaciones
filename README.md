@@ -1,6 +1,6 @@
 # Nexo Salud — Sprint 8 / Gate P0
 
-**v0.8.9-local**. Base GitHub `main` en `2ba9a81d2ab889106b12e5aae1c7964e5064c6c3` (v0.8.8). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+**v0.8.10-local**. Base GitHub `main` en `7275006c8932a7be6737da2f0812193e61d89e07` (v0.8.9). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
@@ -122,3 +122,9 @@ Candidato storage 49593121507 rechazado: 30 avisos, nuevo GHSA-jj87-hc4r-jwfw (s
 ## Estabilización v0.8.9
 
 CI v0.8.8 49598702438: 6/6 jobs y 14/14 E2E aprobados, incluida segunda autenticación TOTP, revocación y revisión concurrente; regresión PostgreSQL real y restore de 49 tablas aprobados en ambas rutas. Es evidencia técnica, no aceptación institucional. Candidato API 49598702106 sin diff y con lock idéntico, 34 avisos residuales. Candidato storage 49598702038 aprobó auditoría (29 avisos, ninguno nuevo), pero API terminó con código 1 antes de ejecutar pruebas reales: no promover. Se prepara un candidato aislado alternativo con SDK S3 oficial, endpoint privado y credenciales locales explícitos, límite de bytes y checksum SHA-256 en carga; resuelve una versión exacta en CI, prueba importación real, auditoría, 14 E2E, ACL, ClamAV y restore; captura diagnóstico de arranque antes de limpiar. No usa AWS remoto ni cambia el adaptador/lock principal. Agregar axe/reflow de pantalla institucional autenticada al escenario existente. Gate P0 cerrado: quedan compatibilidad storage, riesgo residual, accesibilidad completa, recuperación coordinada y aceptación institucional. No P1 ni producción.
+
+## Estabilización v0.8.10 — promoción S3 verificada
+
+CI v0.8.9 [49613563678](https://github.com/jorgesolis-dev/proyecto-autorizaciones/actions/runs/49613563678) aprobó 6/6 jobs y 14/14 E2E, incluido axe/reflow de pantalla institucional autenticada. Candidato S3 [49613563729](https://github.com/jorgesolis-dev/proyecto-autorizaciones/actions/runs/49613563729) aprobó compilación, importación, auditoría, arranque, ACL, ClamAV, 14/14 E2E y restore. Se promueve `@aws-sdk/client-s3@3.1190.0` y el adaptador ReceiptStorage del artefacto 16913824814; lock auténtico sin nueva resolución. MinIO sigue siendo el servidor privado local, mismos buckets, claves y credenciales. No se envían objetos a AWS. Auditoría: 29 avisos (25 moderados, 4 bajos, 0 altos/críticos), cinco eliminados sin nuevos IDs. El workflow anterior pasa a verificar el SDK fijado, sin regenerar dependencias; quality mantiene el gate de almacenamiento. Ver [evidencia](docs/evidence/v0.8.10/s3-promotion.json).
+
+Gate P0 cerrado: faltan cobertura especializada de P0, accesibilidad manual y de pantallas restantes, evaluación de avisos residuales, imágenes/licencias, recuperación coordinada, PITR/RPO/RTO y aceptación institucional. No P1 ni producción. El incremento requiere su propio CI.

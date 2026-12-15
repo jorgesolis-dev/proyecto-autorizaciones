@@ -1,0 +1,252 @@
+{
+  "base": "7275006c8932a7be6737da2f0812193e61d89e07",
+  "base_tree": "22d1d30d3c710787f1e16bc795a8e9e8f70f30a3",
+  "main_run": 49613563678,
+  "candidate_run": 49613563729,
+  "candidate_job": 152789190297,
+  "artifact_id": 16913824814,
+  "artifact_sha256": "f6161d455c59d3c5bc4870f0542913af7708717cd02fd7c06442de1e472e2e36",
+  "sdk": {
+    "name": "@aws-sdk/client-s3",
+    "version": "3.1190.0"
+  },
+  "lock_sha256": "a754757ea7e28cec1c0218ee86184397bfaf2741848c8b9338ea6c2ee7748504",
+  "audit_counts": {
+    "info": 0,
+    "low": 4,
+    "moderate": 25,
+    "high": 0,
+    "critical": 0
+  },
+  "removed_advisories": [
+    {
+      "id": "1164823",
+      "package": "stream-json",
+      "severity": "moderate",
+      "vulnerable": "<=3.4.0",
+      "patched": ">=3.5.0",
+      "advisory": "GHSA-528h-pc64-c93x"
+    },
+    {
+      "id": "1241262",
+      "package": "stream-json",
+      "severity": "moderate",
+      "vulnerable": "<=3.5.0",
+      "patched": ">=3.6.0",
+      "advisory": "GHSA-hqr4-qq8f-hg3x"
+    },
+    {
+      "id": "1241263",
+      "package": "stream-json",
+      "severity": "moderate",
+      "vulnerable": "<3.6.0",
+      "patched": ">=3.6.0",
+      "advisory": "GHSA-mjw6-4jj6-33hc"
+    },
+    {
+      "id": "1246029",
+      "package": "fast-xml-parser",
+      "severity": "low",
+      "vulnerable": "<=5.11.2",
+      "patched": ">=5.12.0",
+      "advisory": "GHSA-474x-hrwr-fgx4"
+    },
+    {
+      "id": "1251098",
+      "package": "fast-xml-parser",
+      "severity": "moderate",
+      "vulnerable": "<=5.12.0",
+      "patched": ">=5.12.1",
+      "advisory": "GHSA-7cfw-w2rf-f3jc"
+    }
+  ],
+  "remaining_advisories": [
+    {
+      "id": "1116281",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-92pp-h63x-v22m"
+    },
+    {
+      "id": "1119389",
+      "package": "turbo",
+      "severity": "low",
+      "url": "https://github.com/advisories/GHSA-3qcw-2rhx-2726"
+    },
+    {
+      "id": "1121861",
+      "package": "turbo",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-hcf7-66rw-9f5r"
+    },
+    {
+      "id": "1123528",
+      "package": "@babel/core",
+      "severity": "low",
+      "url": "https://github.com/advisories/GHSA-4x5r-pxfx-6jf8"
+    },
+    {
+      "id": "1124005",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-xgm2-5f3f-mvvc"
+    },
+    {
+      "id": "1124009",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-hvrm-45r6-mjfj"
+    },
+    {
+      "id": "1124010",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-w62v-xxxg-mg59"
+    },
+    {
+      "id": "1124298",
+      "package": "valibot",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-5qjj-4xww-7phc"
+    },
+    {
+      "id": "1130733",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-8j4g-w8fx-2239"
+    },
+    {
+      "id": "1138771",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-f23p-vx2j-j53r"
+    },
+    {
+      "id": "1138772",
+      "package": "hono",
+      "severity": "low",
+      "url": "https://github.com/advisories/GHSA-79qm-7rj5-m7r9"
+    },
+    {
+      "id": "1138773",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-54fx-42gc-7vw4"
+    },
+    {
+      "id": "1139322",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-frvp-7c67-39w9"
+    },
+    {
+      "id": "1158532",
+      "package": "mysql2",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-rgwj-5xj2-c3m3"
+    },
+    {
+      "id": "1193729",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-gqvv-2mrq-wpjv"
+    },
+    {
+      "id": "1193730",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-g6gw-c38x-mqfc"
+    },
+    {
+      "id": "1193731",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-crvj-82cr-hjcx"
+    },
+    {
+      "id": "1240640",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-hxh3-vqpv-xpqv"
+    },
+    {
+      "id": "1242595",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-5r4p-p66f-jhc7"
+    },
+    {
+      "id": "1243661",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-rmxm-3fg6-px4f"
+    },
+    {
+      "id": "1244623",
+      "package": "minimatch",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249"
+    },
+    {
+      "id": "1246357",
+      "package": "@hono/node-server",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-jpvv-r467-5p4w"
+    },
+    {
+      "id": "1246368",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-4m76-xfj5-7975"
+    },
+    {
+      "id": "1246369",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-h7mg-cq63-vhpq"
+    },
+    {
+      "id": "1246373",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-46wx-v44x-9hh2"
+    },
+    {
+      "id": "1246374",
+      "package": "hono",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-4h7h-rv7c-7m2v"
+    },
+    {
+      "id": "1250776",
+      "package": "hono",
+      "severity": "low",
+      "url": "https://github.com/advisories/GHSA-3gg2-335m-rxc6"
+    },
+    {
+      "id": "1251034",
+      "package": "minimatch",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4"
+    },
+    {
+      "id": "1251594",
+      "package": "glob",
+      "severity": "moderate",
+      "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g"
+    }
+  ],
+  "verified_candidate_gates": [
+    "compile",
+    "compiled import",
+    "audit",
+    "stack start",
+    "ACL",
+    "ClamAV",
+    "14 E2E including authenticated axe/reflow and TOTP",
+    "object restore"
+  ],
+  "main_ci_jobs_passed": 6,
+  "e2e_passed_each": 14,
+  "promotion_note": "Exact artifact patch, workspace version bump and adapter comment only; no new dependency resolution. CI workflow now verifies committed SDK; new version requires own CI. Synthetic local/test only."
+}

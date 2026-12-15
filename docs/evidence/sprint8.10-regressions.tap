@@ -1,0 +1,102 @@
+TAP version 13
+# Subtest: complete reports without high or critical findings pass
+ok 1 - complete reports without high or critical findings pass
+  ---
+  duration_ms: 14.030244
+  type: 'test'
+  ...
+# Subtest: high and critical findings block even if the audit exit code is zero
+ok 2 - high and critical findings block even if the audit exit code is zero
+  ---
+  duration_ms: 2.356812
+  type: 'test'
+  ...
+# Subtest: command errors and empty failed reports block
+ok 3 - command errors and empty failed reports block
+  ---
+  duration_ms: 0.449923
+  type: 'test'
+  ...
+# Subtest: malformed, missing, inconsistent and muted reports block
+ok 4 - malformed, missing, inconsistent and muted reports block
+  ---
+  duration_ms: 3.441439
+  type: 'test'
+  ...
+# Subtest: all five storage findings removed and no new findings passes candidate audit
+ok 5 - all five storage findings removed and no new findings passes candidate audit
+  ---
+  duration_ms: 6.357224
+  type: 'test'
+  ...
+# Subtest: existing storage findings block candidate even below high severity
+ok 6 - existing storage findings block candidate even below high severity
+  ---
+  duration_ms: 0.430364
+  type: 'test'
+  ...
+# Subtest: new advisories or malformed baseline block candidate
+ok 7 - new advisories or malformed baseline block candidate
+  ---
+  duration_ms: 3.769612
+  type: 'test'
+  ...
+# Subtest: synthetic realm explicitly configures the algorithm used by the enrollment test
+ok 8 - synthetic realm explicitly configures the algorithm used by the enrollment test
+  ---
+  duration_ms: 3.026548
+  type: 'test'
+  ...
+# Subtest: affected patient existence grant is column scoped and ciphertext is denied
+ok 9 - affected patient existence grant is column scoped and ciphertext is denied
+  ---
+  duration_ms: 2.515506
+  type: 'test'
+  ...
+# Subtest: real role test is wired into clean, upgrade and integration gates
+ok 10 - real role test is wired into clean, upgrade and integration gates
+  ---
+  duration_ms: 11.601567
+  type: 'test'
+  ...
+# Subtest: Keycloak client keeps basic claims and achieved ACR without bypassing MFA
+ok 11 - Keycloak client keeps basic claims and achieved ACR without bypassing MFA
+  ---
+  duration_ms: 3.95882
+  type: 'test'
+  ...
+# (node:2369) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: only definite rollback codes and structured adapter conflicts are accepted
+ok 12 - only definite rollback codes and structured adapter conflicts are accepted
+  ---
+  duration_ms: 2.686327
+  type: 'test'
+  ...
+# Subtest: retry restarts complete work and returns the successful result
+ok 13 - retry restarts complete work and returns the successful result
+  ---
+  duration_ms: 21.724427
+  type: 'test'
+  ...
+# Subtest: retry is bounded and preserves unknown errors
+ok 14 - retry is bounded and preserves unknown errors
+  ---
+  duration_ms: 75.007537
+  type: 'test'
+  ...
+# Subtest: external side effects can disable automatic replay
+ok 15 - external side effects can disable automatic replay
+  ---
+  duration_ms: 1.323059
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 826.300686

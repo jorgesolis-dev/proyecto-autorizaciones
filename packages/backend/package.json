@@ -1,6 +1,6 @@
 {
   "name": "@nexo/backend",
-  "version": "0.8.9",
+  "version": "0.8.10",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,15 +9,14 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1190.0",
+    "@nestjs/common": "11.1.18",
     "@nexo/config": "workspace:*",
     "@nexo/contracts": "workspace:*",
     "@nexo/database": "workspace:*",
-    "@nestjs/common": "11.1.18",
     "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.2",
-    "minio": "8.0.5"
+    "rxjs": "7.8.2"
   },
-  "devDependencies": {},
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

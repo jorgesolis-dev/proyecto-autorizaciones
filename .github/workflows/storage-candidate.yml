@@ -1,9 +1,9 @@
-name: P0 storage remediation candidate
+name: P0 promoted S3 storage verification
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/storage-candidate.yml', 'scripts/candidates/**']
+    paths: ['.github/workflows/storage-candidate.yml', 'packages/backend/src/receipt-storage.ts', 'packages/backend/package.json', 'pnpm-lock.yaml']
 permissions:
   contents: read
 jobs:
@@ -18,33 +18,25 @@ jobs:
         with:
           node-version-file: .nvmrc
       - uses: pnpm/action-setup@v4
-      - name: Resolve alternative S3 SDK in isolated checkout
+      - name: Verify pinned SDK and install the committed lockfile
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
-          const path='packages/backend/package.json', data=JSON.parse(fs.readFileSync(path,'utf8'));
-          if(data.dependencies.minio!=='8.0.5')throw Error('Review changed baseline');
-          delete data.dependencies.minio;
-          fs.writeFileSync(path,JSON.stringify(data,null,2)+'\n');
+          const data=JSON.parse(fs.readFileSync('packages/backend/package.json','utf8'));
+          if(data.dependencies['@aws-sdk/client-s3']!=='3.1190.0'||data.dependencies.minio)throw Error('Review changed S3 baseline');
           JS
-          cp scripts/candidates/receipt-storage.s3.ts.txt packages/backend/src/receipt-storage.ts
-          version=$(pnpm view @aws-sdk/client-s3 version --registry=https://registry.npmjs.org/)
-          [[ "$version" =~ ^3\.[0-9]+\.[0-9]+$ ]]
-          pnpm --filter @nexo/backend add "@aws-sdk/client-s3@$version" --save-exact --lockfile-only --registry=https://registry.npmjs.org/
           pnpm install --frozen-lockfile
-          git diff -- packages/backend/package.json packages/backend/src/receipt-storage.ts pnpm-lock.yaml > storage-candidate.patch
-          test -s storage-candidate.patch
-          printf '%s\n' "$version" > storage-candidate-version.txt
-      - name: Compile and test candidate
+          git diff --exit-code -- pnpm-lock.yaml packages/backend/package.json packages/backend/src/receipt-storage.ts
+      - name: Compile and test committed SDK
         run: pnpm check:ci && node --experimental-strip-types --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs scripts/check-storage-candidate.test.mjs scripts/transaction-retry.test.mjs
       - name: Check real compiled SDK module import before starting containers
         run: pnpm --filter @nexo/backend exec node --input-type=module -e 'const {ReceiptStorage}=await import("./dist/receipt-storage.js"); if(typeof ReceiptStorage!=="function")throw Error("Storage adapter export missing");'
-      - name: Audit candidate and require removal of all five storage findings
+      - name: Audit committed SDK and require absence of storage findings
         run: |
           status=0
           pnpm audit --audit-level high --json > dependency-audit.json || status=$?
           node scripts/check-storage-candidate.mjs dependency-audit.json "$status" docs/evidence/v0.8.6/runtime-candidate-review.json
-      - name: Build source-pinned MinIO and candidate app
+      - name: Build source-pinned MinIO and committed app
         run: |
           bash scripts/p0-ci-env.sh
           docker compose build --pull minio storage-init
@@ -65,14 +57,12 @@ jobs:
       - name: Cleanup synthetic stack
         if: always()
         run: if [ -f .env ]; then docker compose down -v; fi
-      - name: Preserve genuine candidate artifacts for manual review only
+      - name: Preserve verification artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p0-storage-runtime-candidate
+          name: p0-storage-runtime-verified
           path: |
-            storage-candidate.patch
-            storage-candidate-version.txt
             pnpm-lock.yaml
             dependency-audit.json
           if-no-files-found: warn

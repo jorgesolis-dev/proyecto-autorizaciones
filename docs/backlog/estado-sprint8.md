@@ -71,3 +71,11 @@ P0 cerrado; P1 y producción bloqueados.
 - Q03 In Progress: 3 controles axe/reflow anónimos aprobados; añadir control autenticado de pantalla inicial en E2E, falta CI, revisión manual y UAT.
 
 P0 cerrado; P1 y producción bloqueados. Solo datos sintéticos.
+
+## v0.8.10
+
+- Q01 In Progress: ambos CI v0.8.9 aprobaron 14/14 E2E, incluidas concurrencia, revocación y segundo TOTP; repetir con adaptador promovido. Completar cobertura de flujos especializados P0.
+- Q02 In Progress: candidato S3 aprobado en auditoría/compatibilidad; promover artefacto auténtico, 29 avisos residuales sin altos/críticos. Mantener MinIO privado y lock congelado. Pendientes imágenes, remediación/aceptación residual, recuperación coordinada y objetivos institucionales.
+- Q03 In Progress: axe/reflow anónimo y pantalla institucional autenticada aprobados; resto de pantallas, revisión manual, WCAG/UAT pendientes.
+
+P0 cerrado; P1 y producción bloqueados.
