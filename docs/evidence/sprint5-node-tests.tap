@@ -1,0 +1,310 @@
+TAP version 13
+# Subtest: query predicate denies missing capability and inactive actors
+ok 1 - query predicate denies missing capability and inactive actors
+  ---
+  duration_ms: 2.966612
+  type: 'test'
+  ...
+# Subtest: query prefilter contains scope, active classification and risk exclusions
+ok 2 - query prefilter contains scope, active classification and risk exclusions
+  ---
+  duration_ms: 0.641644
+  type: 'test'
+  ...
+# Subtest: area-only predicate restricts active assignment; specialist grant is per site
+ok 3 - area-only predicate restricts active assignment; specialist grant is per site
+  ---
+  duration_ms: 6.322675
+  type: 'test'
+  ...
+# Subtest: intake preserves the original text and normalizes only verified email
+ok 4 - intake preserves the original text and normalizes only verified email
+  ---
+  duration_ms: 9.621342
+  type: 'test'
+  ...
+# Subtest: unknown properties, bogus dates, real mail, missing notice and unaccepted privacy are rejected
+ok 5 - unknown properties, bogus dates, real mail, missing notice and unaccepted privacy are rejected
+  ---
+  duration_ms: 3.970796
+  type: 'test'
+  ...
+# Subtest: representation is conditional and evidence cannot be attached twice
+ok 6 - representation is conditional and evidence cannot be attached twice
+  ---
+  duration_ms: 1.228044
+  type: 'test'
+  ...
+# Subtest: combined file budget and UUID validation
+ok 7 - combined file budget and UUID validation
+  ---
+  duration_ms: 0.543915
+  type: 'test'
+  ...
+# Subtest: random tracking code has 80 bits encoded in base32; no collisions in sample
+ok 8 - random tracking code has 80 bits encoded in base32; no collisions in sample
+  ---
+  duration_ms: 45.739783
+  type: 'test'
+  ...
+# Subtest: all eight internal statuses have explicit public projections
+ok 9 - all eight internal statuses have explicit public projections
+  ---
+  duration_ms: 2.394915
+  type: 'test'
+  ...
+# Subtest: third-party representation requires valid unexpired exact scope
+ok 10 - third-party representation requires valid unexpired exact scope
+  ---
+  duration_ms: 2.075059
+  type: 'test'
+  ...
+# Subtest: current risk cannot be lowered; clinical/privacy categories receive conservative initial sensitivity
+ok 11 - current risk cannot be lowered; clinical/privacy categories receive conservative initial sensitivity
+  ---
+  duration_ms: 3.752095
+  type: 'test'
+  ...
+# Subtest: elapsed critical hours are independent of calendar and weekend
+ok 12 - elapsed critical hours are independent of calendar and weekend
+  ---
+  duration_ms: 2.912701
+  type: 'test'
+  ...
+# Subtest: business minutes skip weekend and holiday with exact partial minute
+ok 13 - business minutes skip weekend and holiday with exact partial minute
+  ---
+  duration_ms: 115.490775
+  type: 'test'
+  ...
+# Subtest: business days start following receipt date and close at last window
+ok 14 - business days start following receipt date and close at last window
+  ---
+  duration_ms: 80.800737
+  type: 'test'
+  ...
+# Subtest: invalid calendar or unsupported policy fails closed
+ok 15 - invalid calendar or unsupported policy fails closed
+  ---
+  duration_ms: 0.188366
+  type: 'test'
+  ...
+# Subtest: assignment DTO validates UUID, time and reason, nullable queue
+ok 16 - assignment DTO validates UUID, time and reason, nullable queue
+  ---
+  duration_ms: 2.76118
+  type: 'test'
+  ...
+# Subtest: assignment and reassignment preserve state-machine transitions
+ok 17 - assignment and reassignment preserve state-machine transitions
+  ---
+  duration_ms: 1.047139
+  type: 'test'
+  ...
+# Subtest: accept and reject require current pending assignment and named assignee
+ok 18 - accept and reject require current pending assignment and named assignee
+  ---
+  duration_ms: 0.388319
+  type: 'test'
+  ...
+# Subtest: area report and return require accepted assignment and report before return
+ok 19 - area report and return require accepted assignment and report before return
+  ---
+  duration_ms: 0.176788
+  type: 'test'
+  ...
+# Subtest: representation scopes explicit, finite and unique
+ok 20 - representation scopes explicit, finite and unique
+  ---
+  duration_ms: 1.071457
+  type: 'test'
+  ...
+# Subtest: rejection and revocation remove all scopes, prevent silent revalidation
+ok 21 - rejection and revocation remove all scopes, prevent silent revalidation
+  ---
+  duration_ms: 0.248147
+  type: 'test'
+  ...
+# Subtest: existing tracking projection is denied immediately on representation revocation
+ok 22 - existing tracking projection is denied immediately on representation revocation
+  ---
+  duration_ms: 2.763975
+  type: 'test'
+  ...
+# Subtest: internal evidence cannot be published; representation must be linked and restricted
+ok 23 - internal evidence cannot be published; representation must be linked and restricted
+  ---
+  duration_ms: 0.470484
+  type: 'test'
+  ...
+# Subtest: specialized evidence requires same-site reviewer grants
+ok 24 - specialized evidence requires same-site reviewer grants
+  ---
+  duration_ms: 0.644118
+  type: 'test'
+  ...
+# Subtest: download checks clean permanent object, case scope and specific grant
+ok 25 - download checks clean permanent object, case scope and specific grant
+  ---
+  duration_ms: 0.642806
+  type: 'test'
+  ...
+# Subtest: grant is actor-bound, finite, cannot survive revocation or expiration
+ok 26 - grant is actor-bound, finite, cannot survive revocation or expiration
+  ---
+  duration_ms: 0.365374
+  type: 'test'
+  ...
+# Subtest: reclassification never extends a deadline and validates ISO date
+ok 27 - reclassification never extends a deadline and validates ISO date
+  ---
+  duration_ms: 0.437334
+  type: 'test'
+  ...
+# Subtest: OTP generation and HMAC are scoped to challenge
+ok 28 - OTP generation and HMAC are scoped to challenge
+  ---
+  duration_ms: 12.489145
+  type: 'test'
+  ...
+# Subtest: encrypted delivery authenticates purpose, id and bytes
+ok 29 - encrypted delivery authenticates purpose, id and bytes
+  ---
+  duration_ms: 10.386132
+  type: 'test'
+  ...
+# Subtest: expiry, replay, revoked and attempt budget
+ok 30 - expiry, replay, revoked and attempt budget
+  ---
+  duration_ms: 0.704309
+  type: 'test'
+  ...
+# Subtest: local email is constrained
+ok 31 - local email is constrained
+  ---
+  duration_ms: 0.430563
+  type: 'test'
+  ...
+# Subtest: only supported magic bytes, bounded sizes and safe names
+ok 32 - only supported magic bytes, bounded sizes and safe names
+  ---
+  duration_ms: 3.459941
+  type: 'test'
+  ...
+# Subtest: cursor binds filters, actor and anchor
+ok 33 - cursor binds filters, actor and anchor
+  ---
+  duration_ms: 2.413893
+  type: 'test'
+  ...
+# Subtest: scanner only accepts explicit clean verdict; rejects errors
+ok 34 - scanner only accepts explicit clean verdict; rejects errors
+  ---
+  duration_ms: 0.489193
+  type: 'test'
+  ...
+# Subtest: real TCP against fake clamd: clean, found, error, timeout and incomplete frame
+ok 35 - real TCP against fake clamd: clean, found, error, timeout and incomplete frame
+  ---
+  duration_ms: 122.645172
+  type: 'test'
+  ...
+# Subtest: tokens are opaque, random and fixed length
+ok 36 - tokens are opaque, random and fixed length
+  ---
+  duration_ms: 9.228065
+  type: 'test'
+  ...
+# Subtest: state-bound, domain-separated PKCE nonce and CSRF
+ok 37 - state-bound, domain-separated PKCE nonce and CSRF
+  ---
+  duration_ms: 0.797811
+  type: 'test'
+  ...
+# Subtest: cookie rejects duplicate malformed and missing tokens
+ok 38 - cookie rejects duplicate malformed and missing tokens
+  ---
+  duration_ms: 0.343521
+  type: 'test'
+  ...
+# Subtest: MFA evidence nonce ACR freshness and azp fail closed
+ok 39 - MFA evidence nonce ACR freshness and azp fail closed
+  ---
+  duration_ms: 0.296259
+  type: 'test'
+  ...
+# Subtest: session expiry idle revocation MFA and authz version
+ok 40 - session expiry idle revocation MFA and authz version
+  ---
+  duration_ms: 0.218462
+  type: 'test'
+  ...
+# Subtest: site scope and permission are both required
+ok 41 - site scope and permission are both required
+  ---
+  duration_ms: 0.58631
+  type: 'test'
+  ...
+# Subtest: area scope cannot inherit site-wide capabilities from admin role
+ok 42 - area scope cannot inherit site-wide capabilities from admin role
+  ---
+  duration_ms: 0.23039
+  type: 'test'
+  ...
+# Subtest: auditor cannot write even with incorrectly assigned command permission
+ok 43 - auditor cannot write even with incorrectly assigned command permission
+  ---
+  duration_ms: 0.188366
+  type: 'test'
+  ...
+# Subtest: sensitive and specialized scopes must match the same site
+ok 44 - sensitive and specialized scopes must match the same site
+  ---
+  duration_ms: 0.634232
+  type: 'test'
+  ...
+# Subtest: approval separation of duties
+ok 45 - approval separation of duties
+  ---
+  duration_ms: 0.510024
+  type: 'test'
+  ...
+# Subtest: retry backoff is bounded
+ok 46 - retry backoff is bounded
+  ---
+  duration_ms: 0.227525
+  type: 'test'
+  ...
+# Subtest: port defaults and valid bounds
+ok 47 - port defaults and valid bounds
+  ---
+  duration_ms: 1.204989
+  type: 'test'
+  ...
+# Subtest: invalid ports fail closed
+ok 48 - invalid ports fail closed
+  ---
+  duration_ms: 0.438175
+  type: 'test'
+  ...
+# Subtest: database URL protocol
+ok 49 - database URL protocol
+  ---
+  duration_ms: 0.403382
+  type: 'test'
+  ...
+# Subtest: only local and test are allowed
+ok 50 - only local and test are allowed
+  ---
+  duration_ms: 0.416082
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 600.810333

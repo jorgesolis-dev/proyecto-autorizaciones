@@ -1,0 +1,1 @@
+47 archivos TypeScript/TSX; 0 errores de transpilación sintáctica (no typecheck integral).

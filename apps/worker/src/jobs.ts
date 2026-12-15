@@ -20,6 +20,7 @@ export async function deliver(job:Job):Promise<'DONE'|'MAIL'|'INVALID'>{
 export class JobProcessor implements OnModuleInit, OnModuleDestroy{
  private stopping=false;private current:Promise<void>|undefined;private timer:ReturnType<typeof setTimeout>|undefined;
  private lastSuccess=0;
+ private lastSla=0;
  constructor(private readonly db:DatabaseService){}
  onModuleInit(){this.schedule(0);}
  async onModuleDestroy(){this.stopping=true;if(this.timer)clearTimeout(this.timer);await this.current; smtp.close();}
@@ -59,7 +60,8 @@ export class JobProcessor implements OnModuleInit, OnModuleDestroy{
    if(changed===1)await storage.remove('nexo-quarantine',a.storage_key).catch(()=>{});return 'DONE';
   }return 'INVALID';
  }
- async tick(){await this.db.client.$executeRaw`UPDATE verification_challenges SET delivery_cipher=NULL WHERE delivery_cipher IS NOT NULL AND expires_at<=now()`;await this.db.client.$executeRaw`DELETE FROM otp_requests WHERE created_at<now()-interval '24 hours'`;await this.dispatch();await this.recover();const job=await this.claim();if(job){let result:'DONE'|'MAIL'|'INVALID';try{result=await (['external.otp','attachment.scan'].includes(job.kind)?this.receipt(job):deliver(job));}catch{await this.finish(job,false,['notification.generic','external.otp'].includes(job.kind),'DELIVERY_FAILED');this.lastSuccess=Date.now();return;}
+ async routeAlert(job:Job):Promise<'DONE'|'INVALID'>{const p=job.payload;if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==1||!('alertId' in p)||typeof p.alertId!=='string'||!UUID.test(p.alertId))return 'INVALID';const id=p.alertId;await this.db.client.$queryRaw`SELECT nexo_route_alert(${job.id}::uuid,${job.lease_token}::uuid,${id}::uuid)`;return 'DONE';}
+ async tick(){if(Date.now()-this.lastSla>=60000){await this.db.client.$queryRaw`SELECT nexo_sla_tick()`;this.lastSla=Date.now();}await this.db.client.$executeRaw`UPDATE verification_challenges SET delivery_cipher=NULL WHERE delivery_cipher IS NOT NULL AND expires_at<=now()`;await this.db.client.$executeRaw`DELETE FROM otp_requests WHERE created_at<now()-interval '24 hours'`;await this.dispatch();await this.recover();const job=await this.claim();if(job){let result:'DONE'|'MAIL'|'INVALID';try{result=await (['external.otp','attachment.scan'].includes(job.kind)?this.receipt(job):job.kind==='sla.alert.created'?this.routeAlert(job):deliver(job));}catch{await this.finish(job,false,['notification.generic','external.otp'].includes(job.kind),'DELIVERY_FAILED');this.lastSuccess=Date.now();return;}
    await this.finish(job,result!=='INVALID',result==='MAIL'||job.kind==='notification.generic',result==='INVALID'?'INVALID_HANDLER_OR_PAYLOAD':null,result==='INVALID');
   }this.lastSuccess=Date.now();}
 }

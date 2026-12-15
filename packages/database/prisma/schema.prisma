@@ -262,6 +262,8 @@ model User {
   relatedUserSiteScope1 UserSiteScope[] @relation("UserSiteScope_1")
   relatedReviewerGrant1 ReviewerGrant[] @relation("ReviewerGrant_1")
   relatedRepresentationGrant2 RepresentationGrant[] @relation("RepresentationGrant_2")
+  representationDecisions RepresentationDecision[] @relation("RepresentationDecision_2")
+  revokedAttachmentGrants AttachmentGrant[] @relation("AttachmentGrant_revoker")
   relatedClassification3 Classification[] @relation("Classification_3")
   relatedComplaintRisk2 ComplaintRisk[] @relation("ComplaintRisk_2")
   relatedComplaintRisk3 ComplaintRisk[] @relation("ComplaintRisk_3")
@@ -496,6 +498,7 @@ model RepresentationGrant {
   relComplaint1 Complaint @relation("RepresentationGrant_1", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "representation_grants_fk_1")
   relUser2 User? @relation("RepresentationGrant_2", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "representation_grants_fk_2")
   relatedAttachment3 Attachment[] @relation("Attachment_3")
+  decisions RepresentationDecision[] @relation("RepresentationDecision_1")
   @@map("representation_grants")
 }
 
@@ -770,6 +773,8 @@ model AttachmentGrant {
   grantedById String @db.Uuid @map("granted_by_id")
   expiresAt DateTime? @db.Timestamptz(6) @map("expires_at")
   revokedAt DateTime? @db.Timestamptz(6) @map("revoked_at")
+  revokedById String? @db.Uuid @map("revoked_by_id")
+  revocationReason String? @map("revocation_reason")
   reason String
   createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
   @@index([attachmentId, userId, revokedAt], map: "attachment_grants_ix_1")
@@ -779,6 +784,8 @@ model AttachmentGrant {
   relAttachment1 Attachment @relation("AttachmentGrant_1", fields: [complaintId, attachmentId], references: [complaintId, id], onDelete: Restrict, onUpdate: Restrict, map: "attachment_grants_fk_1")
   relUser2 User @relation("AttachmentGrant_2", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "attachment_grants_fk_2")
   relUser3 User @relation("AttachmentGrant_3", fields: [grantedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "attachment_grants_fk_3")
+  revokedBy User? @relation("AttachmentGrant_revoker", fields: [revokedById], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "attachment_grants_revoked_by_id_fkey")
+  @@index([revokedById], map: "attachment_grants_revoker_ix")
   @@map("attachment_grants")
 }
 
@@ -1074,4 +1081,20 @@ model ComplaintStatusHistory {
   complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "complaint_status_history_complaint_id_fkey")
   @@unique([complaintId, version], map: "complaint_status_history_uq")
   @@map("complaint_status_history")
+}
+
+model RepresentationDecision {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  representationId String @db.Uuid @map("representation_id")
+  status RepresentationStatus
+  scopes Json @db.JsonB
+  reviewerId String @db.Uuid @map("reviewer_id")
+  expiresAt DateTime? @db.Timestamptz(6) @map("expires_at")
+  reason String
+  createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
+  representation RepresentationGrant @relation("RepresentationDecision_1", fields: [representationId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "representation_decisions_representation_id_fkey")
+  reviewer User @relation("RepresentationDecision_2", fields: [reviewerId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "representation_decisions_reviewer_id_fkey")
+  @@index([representationId, createdAt], map: "representation_decisions_ix")
+  @@index([reviewerId], map: "representation_decisions_reviewer_ix")
+  @@map("representation_decisions")
 }

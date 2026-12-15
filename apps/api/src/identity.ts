@@ -16,7 +16,7 @@ const correlation=(res:Response)=>String(res.getHeader('X-Correlation-Id'));
 function localHost(req:Request){if(req.headers.host!=='localhost:5174')throw new ForbiddenException();}
 function secret(){const s=process.env.OIDC_SESSION_KEY;if(!s||s.length<32)throw new ServiceUnavailableException();return s;}
 function getClientSecret(){const s=process.env.OIDC_CLIENT_SECRET;if(!s)throw new ServiceUnavailableException();return s;}
-type UserRow={id:string;display_name:string;active:boolean;authz_version:number};
+export type UserRow={id:string;display_name:string;active:boolean;authz_version:number};
 type SessionRow={id:string;user_id:string;authz_version:number;mfa_at:Date;expires_at:Date;idle_expires_at:Date;revoked_at:Date|null};
 export type Authenticated={sessionId:string;actor:Actor;dto:components['schemas']['InternalSession']};
 // Repeatable-read transactions can conflict on concurrent session refresh; retry only DB work.
@@ -26,7 +26,7 @@ async function snapshot<T>(db:PrismaClient,work:(tx:Prisma.TransactionClient)=>P
   catch(e){const err=e as {code?:string;meta?:{code?:string}};if(attempt>=2||!(err.code==='P2034'||err.meta?.code==='40001'||err.meta?.code==='40P01'))throw e;await new Promise(resolve=>setTimeout(resolve,20*(attempt+1)));}
  }
 }
-async function loadActor(tx:Prisma.TransactionClient,u:UserRow):Promise<Actor>{
+export async function loadActor(tx:Prisma.TransactionClient,u:UserRow):Promise<Actor>{
  const roles=await tx.$queryRaw<{role:string;permissions:string[]}[]>`SELECT r.code AS role,COALESCE(array_agg(p.code ORDER BY p.code) FILTER (WHERE p.id IS NOT NULL),'{}') AS permissions FROM user_roles ur JOIN roles r ON r.id=ur.role_id AND r.active LEFT JOIN role_permissions rp ON rp.role_id=r.id LEFT JOIN permissions p ON p.id=rp.permission_id WHERE ur.user_id=${u.id}::uuid AND ur.active GROUP BY r.code ORDER BY r.code`;
  const sites=await tx.$queryRaw<{id:string}[]>`SELECT s.id FROM user_site_scopes us JOIN sites s ON s.id=us.site_id AND s.active WHERE us.user_id=${u.id}::uuid AND us.active`;
  const areas=await tx.$queryRaw<{id:string;siteId:string}[]>`SELECT a.id,a.site_id AS "siteId" FROM user_area_memberships ua JOIN areas a ON a.id=ua.area_id AND a.active JOIN sites s ON s.id=a.site_id AND s.active WHERE ua.user_id=${u.id}::uuid AND ua.active`;

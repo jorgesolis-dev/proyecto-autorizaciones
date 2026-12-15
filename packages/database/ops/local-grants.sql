@@ -36,3 +36,12 @@ GRANT UPDATE (cleared_at,cleared_by_id) ON complaint_risks TO nexo_api;
 GRANT SELECT,INSERT ON complaint_status_history TO nexo_api;
 GRANT UPDATE (clear_reason) ON complaint_risks TO nexo_api;
 GRANT UPDATE (superseded_at) ON sla_objectives TO nexo_api;
+-- Sprint 5: operational commands; no DELETE or history mutation; worker executes bounded SLA entrypoint.
+GRANT INSERT ON assignments,area_reports,attachment_grants TO nexo_api;
+GRANT SELECT ON area_reports,alerts,sla_events,representation_decisions TO nexo_api;
+GRANT UPDATE (status,accepted_at,assignee_id,ended_at,end_reason) ON assignments TO nexo_api;
+GRANT UPDATE (status,scopes,reviewed_by_id,reviewed_at,expires_at,reason) ON representation_grants TO nexo_api;
+GRANT UPDATE (revoked_at,revoked_by_id,revocation_reason) ON attachment_grants TO nexo_api;
+GRANT UPDATE (acknowledged_at,acknowledged_by_id) ON alerts TO nexo_api;
+GRANT EXECUTE ON FUNCTION nexo_sla_tick() TO nexo_worker;
+GRANT EXECUTE ON FUNCTION nexo_route_alert(uuid,uuid,uuid) TO nexo_worker;

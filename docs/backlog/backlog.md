@@ -630,3 +630,6 @@ Equipo de entrega: liberar versión completa con evidencia y control de cambios.
 | I09-OPS | OPS | 3 | Preparar release, backup/restore, checklist legal/institucional, runbooks, smoke y aprobación de go/no-go. |
 
 **Operaciones API:** Transversal / sin endpoint propio
+
+## Actualización Sprint 5 — v0.5.0
+G02–G06: código incorporado, estado In Progress, integración pendiente. Ver [estado-sprint5.md](estado-sprint5.md). Las historias anteriores conservan sus criterios de aceptación.

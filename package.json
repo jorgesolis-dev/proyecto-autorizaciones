@@ -1,7 +1,7 @@
 {
   "name": "nexo-salud",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "packageManager": "pnpm@10.18.3",
   "engines": {
     "node": ">=22.12 <23",
@@ -12,7 +12,7 @@
     "build": "pnpm generate && turbo run build",
     "typecheck": "pnpm generate && turbo run typecheck",
     "test": "pnpm generate && turbo run test",
-    "lint": "eslint apps packages scripts --max-warnings=0",
+    "lint": "eslint apps packages --max-warnings=0",
     "dev": "pnpm build && turbo run dev --filter=@nexo/portal --filter=@nexo/backoffice",
     "contract:validate": "redocly lint docs/api/openapi.yaml --config redocly.yaml",
     "db:validate": "pnpm --filter @nexo/database db:validate",

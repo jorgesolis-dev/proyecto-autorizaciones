@@ -1,0 +1,8 @@
+# Seguridad S05 (local/test)
+
+- RBAC y ABAC se evalúan antes de listas y mutaciones, y se reevalúan bajo bloqueo del reclamo. Sin acceso implícito por rol ADMIN. Idempotencia por actor/operación/objetivo/payload/versión; reintento autorizado no duplica efectos. CSRF y sesión interna heredados.
+- Derivación en sede activa, área activa y responsable opcional autorizado; cola con aceptación explícita. Historial no reescribible. Informe interno no se convierte en respuesta pública.
+- Representación: competencia explícita del supervisor y grants de Calidad, Legal y Privacidad; evidencia limpia restringida y grant vigente del revisor. Historial append-only, revocación sin scopes residuales. Las proyecciones existentes permanecen conservadoras; no ampliar acceso clínico por OTP.
+- Adjuntos internos: no EXTERNA; cuarentena por prefijo case, análisis ClamAV, integridad y descarga vía API, sin URL pública. Metadata restringida minimizada; acceso temporal explícito, revocable, motivo obligatorio. Storage no comparte transacción con DB: huérfanos y limpieza requieren reconciliación. No prueba integrada de IAM ni antivirus aún.
+- Worker recibe únicamente ejecución de funciones SLA/routing acotadas, no permiso general de lectura clínica. Bloqueo y fencing; notificación genérica sintética sin caso ni contenido clínico. Si no hay destinatario autorizado, alerta persistente queda para atención humana; no garantiza cobertura.
+- Semántica provisoria: recálculo nunca amplía plazo anterior; conserva obligaciones históricas de otros tipos. Retorno a EN_REVISION y nuevas derivaciones para gestión posterior. Protocolo de aprobación institucional, vencimientos, cobertura, retención y grants aún pendiente. No datos reales ni producción.
