@@ -33,3 +33,7 @@ Candidato 49587593666 aprobado en instalación/build/tests/auditoría: 34 avisos
 ## Acción v0.8.7
 
 CI v0.8.6 confirmó 34 avisos (29 M, 5 B), cero altas/críticas. Se prepara candidato con `minio>stream-json` 3.6.0 y `minio>fast-xml-parser` 5.12.1; ambos cambios de major respecto del árbol del SDK. No se considera compatible por resolver npm o compilar. La auditoría exige ausencia de avisos de ambos paquetes y ausencia de nuevos IDs frente al informe auténtico v0.8.6. El workflow prueba ClamAV real, ACL, flujo HTTP de recepción/alta con SDK y restore. Si falla, conservar versiones vigentes y estudiar una versión compatible del SDK o adaptar el almacenamiento; no desactivar controles. El lockfile principal y los 34 avisos pendientes no cambian en v0.8.7.
+
+## Acción v0.8.8
+
+CI v0.8.7 confirma 34 avisos vigentes (29 moderados, 5 bajos, 0 altos/críticos). El candidato 49593121507 compiló pero falló audit: 30 (26 moderados, 4 bajos), nuevo 1242820 en stream-json 3.6.0; SDK E2E/ACL/restore no ejecutados. Rechazado sin promoción. Artefacto 16903704424, digest verificado SHA-256 7b8b8a1acaf7e70ce3a5273a599fa1c5b67dcf9893f38dbf3fd492e313e4df9a. El aviso GHSA-jj87-hc4r-jwfw indica rango corregido >=3.7.0 (https://osv.dev/vulnerability/GHSA-jj87-hc4r-jwfw). Nuevo candidato stream-json 3.7.0; conservar todas las pruebas y cero nuevos avisos. No declarar compatibilidad antes de ejecutarlas.

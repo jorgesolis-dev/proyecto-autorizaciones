@@ -35,7 +35,7 @@ jobs:
           pnpm install --frozen-lockfile
           git diff -- package.json apps/api/package.json apps/worker/package.json packages/backend/package.json pnpm-lock.yaml > runtime-candidate.patch
       - name: Compile and test candidate
-        run: pnpm check:ci && node --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs
+        run: pnpm check:ci && node --experimental-strip-types --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs scripts/transaction-retry.test.mjs
       - name: Audit candidate without hiding residual findings
         if: success() || failure()
         run: |

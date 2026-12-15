@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { DatabaseService, token, hash, derived, equal, cookieValue, validToken, mfaClaims, sessionValid, hasCapability, audit, enqueue } from '@nexo/backend';
 import type { Actor } from '@nexo/backend';
+import { isTransactionRollback, retryTransaction } from '@nexo/database';
 import type { Prisma, PrismaClient } from '@nexo/database';
 import type { components } from '@nexo/contracts';
 const SESSION='__Host-internal', FLOW='__Host-oidc';
@@ -19,12 +20,10 @@ function getClientSecret(){const s=process.env.OIDC_CLIENT_SECRET;if(!s)throw ne
 export type UserRow={id:string;display_name:string;active:boolean;authz_version:number};
 type SessionRow={id:string;user_id:string;authz_version:number;mfa_at:Date;expires_at:Date;idle_expires_at:Date;revoked_at:Date|null};
 export type Authenticated={sessionId:string;actor:Actor;dto:components['schemas']['InternalSession']};
-// Repeatable-read transactions can conflict on concurrent session refresh; retry only DB work.
-async function snapshot<T>(db:PrismaClient,work:(tx:Prisma.TransactionClient)=>Promise<T>):Promise<T>{
- for(let attempt=0;;attempt++){
-  try{return await db.$transaction(work,{isolationLevel:'RepeatableRead'});}
-  catch(e){const err=e as {code?:string;meta?:{code?:string}};if(attempt>=2||!(err.code==='P2034'||err.meta?.code==='40001'||err.meta?.code==='40P01'))throw e;await new Promise(resolve=>setTimeout(resolve,20*(attempt+1)));}
- }
+// Restart the entire transaction with a new snapshot, never continue an aborted tx.
+async function snapshot<T>(db:PrismaClient,work:(tx:Prisma.TransactionClient)=>Promise<T>,canRetry:()=>boolean=()=>true):Promise<T>{
+ try{return await retryTransaction(()=>db.$transaction(work,{isolationLevel:'RepeatableRead'}),canRetry);}
+ catch(error){if(isTransactionRollback(error))throw new ServiceUnavailableException();throw error;}
 }
 export async function loadActor(tx:Prisma.TransactionClient,u:UserRow):Promise<Actor>{
  const roles=await tx.$queryRaw<{role:string;permissions:string[]}[]>`SELECT r.code AS role,COALESCE(array_agg(p.code ORDER BY p.code) FILTER (WHERE p.id IS NOT NULL),'{}') AS permissions FROM user_roles ur JOIN roles r ON r.id=ur.role_id AND r.active LEFT JOIN role_permissions rp ON rp.role_id=r.id LEFT JOIN permissions p ON p.id=rp.permission_id WHERE ur.user_id=${u.id}::uuid AND ur.active GROUP BY r.code ORDER BY r.code`;
@@ -71,8 +70,9 @@ export class IdentityService {
   if(!session)return deny('ACTOR');res.cookie(SESSION,raw,{...opts,maxAge:maxSession});res.redirect(302,'/');
  }
  // Revalidate database scope and version every request; no token claims used as role grants.
- async withSession<T>(req:Request,res:Response,action:(tx:Prisma.TransactionClient,a:Authenticated)=>Promise<T>,csrf=false):Promise<T>{
+ async withSession<T>(req:Request,res:Response,action:(tx:Prisma.TransactionClient,a:Authenticated)=>Promise<T>,csrf=false,replaySafe=true):Promise<T>{
   localHost(req);const raw=cookieValue(req.headers.cookie,SESSION);if(!raw)throw new UnauthorizedException();
+  let actionStarted=false;
   const result=await snapshot(this.db.client,async tx=>{
    const s=(await tx.$queryRaw<SessionRow[]>`SELECT id,user_id,authz_version,mfa_at,expires_at,idle_expires_at,revoked_at FROM sessions WHERE kind='INTERNA' AND token_hash=${hash(raw)} FOR UPDATE`)[0];if(!s)return {kind:'unauth' as const};
    const u=(await tx.$queryRaw<UserRow[]>`SELECT id,display_name,active,authz_version FROM users WHERE id=${s.user_id}::uuid`)[0];const now=new Date();
@@ -83,8 +83,9 @@ export class IdentityService {
    }
    await tx.$executeRaw`UPDATE sessions SET idle_expires_at=LEAST(expires_at,now()+interval '15 minutes') WHERE id=${s.id}::uuid`;
    const dto:components['schemas']['InternalSession']={userId:u.id,displayName:u.display_name,roles:actor.roles.map(r=>r.role),permissions:[...new Set(actor.roles.flatMap(r=>r.permissions))].sort(),siteIds:[...new Set([...actor.siteIds,...actor.areas.map(a=>a.siteId)])],areaIds:actor.areas.map(a=>a.id),expiresAt:s.expires_at.toISOString(),csrfToken};
+   actionStarted=true;
    return {kind:'ok' as const,data:await action(tx,{sessionId:s.id,actor,dto})};
-  });
+  },()=>replaySafe||!actionStarted);
   if(result.kind==='unauth')throw new UnauthorizedException();if(result.kind==='forbidden')throw new ForbiddenException();return result.data;
  }
 }

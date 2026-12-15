@@ -55,3 +55,11 @@ P0 cerrado; P1 y producción bloqueados.
 - Q03 In Progress: tres controles axe/reflow anónimos aprobados; completar identidad, accesibilidad autenticada y manual, UAT y aceptación.
 
 P0 cerrado; sin P1, sin producción.
+
+## v0.8.8
+
+- Q01 In Progress: CI v0.8.7 13/14; login inicial aprobado dentro del escenario, fallo de revisión concurrente 200/500 por serialización. Retry acotado y regresión PostgreSQL real preparados; logout y reautenticación no alcanzados. Confirmar CI completo.
+- Q02 In Progress: candidato storage rechazado por advisory nuevo 1242820; no promover lock. Reintentar versión 3.7.0 en candidato aislado, con auditoría y compatibilidad real. 34 avisos vigentes, restauración sintética aprobada; recuperación coordinada e imágenes pendientes.
+- Q03 In Progress: 3 controles axe/reflow anónimos aprobados; accesibilidad autenticada/manual y UAT pendientes.
+
+P0 cerrado; P1 y producción bloqueados.

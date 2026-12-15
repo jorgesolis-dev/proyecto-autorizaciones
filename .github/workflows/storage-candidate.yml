@@ -23,7 +23,7 @@ jobs:
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const path='package.json', data=JSON.parse(fs.readFileSync(path,'utf8'));
-          data.pnpm.overrides['minio>stream-json']='3.6.0';
+          data.pnpm.overrides['minio>stream-json']='3.7.0';
           data.pnpm.overrides['minio>fast-xml-parser']='5.12.1';
           fs.writeFileSync(path,JSON.stringify(data,null,2)+'\n');
           JS
@@ -32,7 +32,7 @@ jobs:
           git diff -- package.json pnpm-lock.yaml > storage-candidate.patch
           test -s storage-candidate.patch
       - name: Compile and test candidate
-        run: pnpm check:ci && node --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs scripts/check-storage-candidate.test.mjs
+        run: pnpm check:ci && node --experimental-strip-types --test scripts/check-audit.test.mjs scripts/p0-regressions.test.mjs scripts/check-storage-candidate.test.mjs scripts/transaction-retry.test.mjs
       - name: Audit candidate and require removal of all five storage findings
         run: |
           status=0

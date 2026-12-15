@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomBytes,randomUUID} from 'node:crypto';
-import {createDatabase,runIdempotent,IdempotencyConflict} from '../dist/index.js';
+import {createDatabase,runIdempotent,IdempotencyConflict,retryTransaction,isTransactionRollback} from '../dist/index.js';
 const db=createDatabase(process.env.MIGRATION_DATABASE_URL);
 test('idempotency serializes concurrent work, rejects mismatch, rolls back on failure',async()=>{
  const key={scopeHash:randomBytes(32),operation:'test.foundation',keyHash:randomBytes(32),requestHash:randomBytes(32),expiresAt:new Date(Date.now()+60000)};
@@ -17,4 +17,23 @@ test('idempotency serializes concurrent work, rejects mismatch, rolls back on fa
   await assert.rejects(runIdempotent(db,retry,auth,async()=>{throw new Error('rollback');}),/rollback/);
   assert.equal((await runIdempotent(db,retry,auth,work)).replay,false);
  }finally{await db.idempotencyKey.deleteMany({where:{scopeHash:key.scopeHash}});await db.$disconnect();}
+});
+
+// Force a real adapter-pg serialization failure via raw SELECT FOR UPDATE in a stale snapshot.
+test('raw PostgreSQL conflict restarts a repeatable-read transaction',async()=>{
+ const client=createDatabase(process.env.MIGRATION_DATABASE_URL);
+ const scope=randomBytes(32),key=randomBytes(32),request=randomBytes(32);let attempts=0,observed=false;
+ try{
+  const [row]=await client.$queryRaw`INSERT INTO idempotency_keys(scope_hash,operation,key_hash,request_hash,expires_at) VALUES (${scope},'test.retry',${key},${request},now()+interval '1 hour') RETURNING id`;
+  const value=await retryTransaction(async()=>{
+   attempts++;
+   try{return await client.$transaction(async tx=>{
+    await tx.$queryRaw`SELECT id FROM idempotency_keys WHERE id=${row.id}::uuid`;
+    if(attempts===1)await client.$executeRaw`UPDATE idempotency_keys SET expires_at=expires_at+interval '1 minute' WHERE id=${row.id}::uuid`;
+    const [locked]=await tx.$queryRaw`SELECT id FROM idempotency_keys WHERE id=${row.id}::uuid FOR UPDATE`;
+    return locked.id;
+   },{isolationLevel:'RepeatableRead'});}catch(error){observed=isTransactionRollback(error);throw error;}
+  });
+  assert.equal(value,row.id);assert.equal(attempts,2);assert.equal(observed,true);
+ }finally{try{await client.idempotencyKey.deleteMany({where:{scopeHash:scope}});}finally{await client.$disconnect();}}
 });

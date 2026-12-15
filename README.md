@@ -1,6 +1,6 @@
 # Nexo Salud — Sprint 8 / Gate P0
 
-**v0.8.7-local**. Base GitHub `main` en `cac3ca407d0b9038a8bb51c31e659999e34dcb07` (v0.8.6). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+**v0.8.8-local**. Base GitHub `main` en `e0ae1fd3382af70430f185c2416a96a4205df88d` (v0.8.7). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
@@ -112,3 +112,9 @@ CI v0.8.5: calidad, storage y ambas rutas SQL aprobadas; integración pendiente 
 CI v0.8.5 y v0.8.6 finalizaron con 13/14 E2E aprobadas: alta concurrente, terceros/caso crítico, OTP externo, aislamiento y tres controles axe/reflow anónimos aprobados. Falló sesión institucional luego de enrolar TOTP. Keycloak 26.8.2 asigna `sub` y `auth_time` en el scope `basic`; el cliente sintético solo declaraba `acr`. Se agrega `basic` conservando `acr`, ACR 2, PKCE y todas las validaciones de firma, claims y sesión; el CI debe confirmar causalidad y resultado. Diagnóstico server-side con etapa fija e identificador de correlación; no registrar valores de claims, códigos, secretos o tokens. En realm existente, un administrador autorizado debe asignar el scope default `basic` al cliente nexo-bff, preservando `acr` y MFA (la importación no sobreescribe realms existentes); no borrar volúmenes. Verificar enrolamiento y reautenticación real.
 
 Se mantiene el lock vigente de v0.8.6, con 34 avisos (0 altos/críticos, 29 moderados, 5 bajos). Nuevo workflow aislado `storage-candidate.yml`: resolver overrides acotados a MinIO para stream-json 3.6.0 y fast-xml-parser 5.12.1, probar compilación, auditoría, ACL, ClamAV, flujos de recepción/alta y restore. Son candidatos mayores, no remediaciones confirmadas; nunca promover automáticamente ni modificar el lock sin revisión del artefacto auténtico y CI P0 completo. Q01–Q03 In Progress, P0 cerrado, P1 y producción bloqueados.
+
+## Estabilización v0.8.8
+
+CI v0.8.7: 13/14 E2E; callback inicial OIDC, sesión segura y lectura autorizada alcanzados, pero revisión concurrente devolvió 200/500 (conflicto de serialización). Reautenticación TOTP no alcanzada. Se reconocen SQLSTATE de rollback y errores estructurados del adaptador Prisma; se reinicia la transacción completa RepeatableRead, máximo tres intentos. Si se agota el retry se retorna 503, sin detalles internos. Carga interna de adjuntos no se repite automáticamente tras iniciar la acción. Regresión real PostgreSQL preparada en ambas rutas DB. No se relajan MFA, autorización ni idempotencia.
+
+Candidato storage 49593121507 rechazado: 30 avisos, nuevo GHSA-jj87-hc4r-jwfw (stream-json 3.6.0); no hubo compatibilidad real. Nuevo candidato aislado con stream-json 3.7.0 y fast-xml-parser 5.12.1, mismo gate sin nuevos avisos y pruebas reales. Lock principal intacto, 34 avisos (0 altos/críticos). P0 cerrado; P1 y producción bloqueados.
