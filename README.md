@@ -1,6 +1,6 @@
-# Nexo Salud — Sprint 7 / Resolución y cierre
+# Nexo Salud — Sprint 8 / Gate P0
 
-**v0.7.0-local**. Base GitHub `main` en `03c419fde4d45d88eef8a1311006ad3da6c7b87d` (Sprint 6). Alcance R04–R05. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+**v0.8.0-local**. Base GitHub `main` en `ef724e974b7cd77626afe78de27dc426c4c2e53d` (Sprint 7). Alcance Q01–Q03; sin nuevas funciones P1. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
@@ -11,6 +11,7 @@ cp .env.example .env
 # Generar dos claves independientes, copiar a OIDC_SESSION_KEY y RECEIPT_KEY:
 openssl rand -hex 32
 openssl rand -hex 32
+docker compose build --pull minio storage-init
 docker compose up -d --build --wait --wait-timeout 600
 docker compose ps
 ```
@@ -38,7 +39,7 @@ Representación: supervisor con capacidad explícita y grants vigentes Calidad, 
 
 SLA: worker cada 60 s, lotes de hasta 50 casos, bloqueo de agregado, alertas deduplicadas y registro de incumplimiento persistente, seguimiento crítico por ventana de 24 h y escalación si falta acuse. Acusar no satisface SLA ni cambia estado. Correos genéricos únicamente para supervisores sintéticos autorizados; sin cobertura operativa real. Consultar [runbook SLA](docs/runbooks/sla.md) y [seguridad S05](docs/security/sprint5.md).
 
-**Bloqueo conocido de imágenes:** GitHub Actions S04 falló al descargar `minio/mc` y S05 falló al descargar `minio/minio`. Antes de arrancar, verificar imágenes con `docker compose pull minio storage-init`; si no están disponibles, configurar `MINIO_SERVER_IMAGE` y `MINIO_CLIENT_IMAGE` en `.env` con imágenes compatibles, verificadas y aprobadas por el equipo (preferir digest). No se selecciona un mirror de terceros sin revisión. Mantener los volúmenes existentes y no reemplazar almacenamiento sin validar compatibilidad.
+**Gate de almacenamiento S08:** Compose construye MinIO y mc desde commits oficiales fijados. No usar `docker compose pull minio storage-init`. La construcción, compatibilidad y revisión de vulnerabilidades/licencias siguen pendientes de CI. Mantener los volúmenes existentes; probar primero en un entorno sintético desechable. Ver [ADR-008](docs/adr/008-p0-gate.md).
 
 ## Comunicaciones y respuesta institucional S06
 
@@ -73,4 +74,8 @@ pnpm test:e2e # Compose y realm frescos
 docker compose run --rm --no-deps migrate bash -c 'psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/intake.sql -f packages/database/tests/operations.sql -f packages/database/tests/communications.sql -f packages/database/tests/closure.sql'
 ```
 
-No existe lockfile auténtico: generar en entorno con registro npm y revisar. Validaciones efectivas y pendientes: [docs/VALIDACION.md](docs/VALIDACION.md), [evidencia TAP](docs/evidence/sprint7-node-tests.tap). [Backlog actualizado](docs/backlog/estado-sprint7.md). No marcar Done ni operar en producción hasta superar gates y aprobar las políticas institucionales. Próximo S08: gate P0, resolver bloqueos de CI, integración y seguridad antes de incorporar P1.
+No existe lockfile auténtico: generar en CI y revisar. Validaciones efectivas y pendientes: [docs/VALIDACION.md](docs/VALIDACION.md), [evidencia TAP S08](docs/evidence/sprint8-node-tests.tap). [Backlog actualizado](docs/backlog/estado-sprint8.md). No marcar Done ni operar en producción hasta superar gates y aprobar las políticas institucionales.
+
+## Gate P0 — S08
+
+Consultar [VALIDACION](docs/VALIDACION.md) y [estado Q01–Q03](docs/backlog/estado-sprint8.md). CI ejecuta un job de BD independiente (limpio y upgrade S06), restauración de BD y objetos, E2E y axe. El lockfile candidato se genera en CI; no versionar uno ficticio. No avanzar a P1 ni producción mientras existan gates sin aprobar.

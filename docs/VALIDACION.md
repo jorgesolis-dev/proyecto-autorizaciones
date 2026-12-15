@@ -1,15 +1,17 @@
-# Validación efectiva — Sprint 7 / v0.7.0
+# Validación efectiva — Sprint 8 / v0.8.0
 
-Base GitHub `03c419fde4d45d88eef8a1311006ad3da6c7b87d`, árbol `d0974840981e500a85c1e81445ce86906f78c03a` (186 blobs). ZIP S06 reconstruyó exactamente ese árbol con Git; AGENTS.md y siete migraciones previas intactos.
+Base GitHub ef724e974b7cd77626afe78de27dc426c4c2e53d; árbol 0ab90af6da169af0cd730bc1500214299eb32767, 200 archivos. ZIP S07 reconstruyó el mismo árbol Git. Se preservan AGENTS.md, OpenAPI y ocho migraciones históricas.
 
-## Ejecutado
-- Node v22.16.0: `node --test packages/config/tests/*.test.mjs packages/backend/tests/*.test.mjs`: 68/68 aprobadas (7 nuevas), 0 fallos, 0 skips. Evidencia `evidence/sprint7-node-tests.tap`.
-- TypeScript global, compilación estricta de config y módulos puros (security-core, receipt-core, clam, intake-core, operations-core, communications-core, closure-core); complaint-policy se transpila por depender del tipo Prisma. No equivale a typecheck integral. Transpilación sintáctica de 52 TS/TSX sin errores.
-- `python3 scripts/check_sources.py`: 100 operaciones y 1479 refs resueltas, 48 modelos/22 enums, 10 workspaces, hashes y cobertura del backlog. JSON/YAML y shell verificados estáticamente.
-- `npm ping --fetch-retries=0 --fetch-timeout=4000`: EAI_AGAIN DNS. No se dispone de Docker, PostgreSQL ni pnpm en el entorno de trabajo; no se inventa lockfile.
+## CI S07 observado (no supuesto)
+Run https://github.com/jorgesolis-dev/proyecto-autorizaciones/actions/runs/49569779068: failure. Instalación exitosa. Quality job 152631858587: TS2345 en trece findMany de assignments, closure, communications, evidence y operational-sla por unión del objeto cursor. Integration job 152631857986: pull access denied para minio/minio:RELEASE.2025-04-22T22-12-26Z; SQL, worker, ClamAV y navegador no ejecutados. Se tipó anchor con propiedades opcionales y se reemplazó el pull por build de fuentes oficiales fijadas; falta confirmación integral.
 
-## CI S06 (consulta real)
-[Run 49567498383](https://github.com/jorgesolis-dev/proyecto-autorizaciones/actions/runs/49567498383): failure. Instalación exitosa; quality 152623634781 falló en `@nexo/backend` TS2308 (doble exportación `sensitivities`), corregida en S07 haciendo canónica la exportación de intake-core. No se declara build aprobado. Integration 152623635683 falló con pull access denied para `minio/minio:RELEASE.2025-04-22T22-12-26Z`, antes de ejecutar SQL, ClamAV y navegador. Se mantienen imágenes configurables y gate de procedencia/compatibilidad; sin mirror no verificado.
+## Gate preparado, no aprobado
+- CI BD independiente de MinIO: migrate deploy, seed, ocho suites SQL, test concurrente de idempotencia, reinstalación y restore en BD temporal. Matrix clean/upgrade S06 a S07 con fixture preservado.
+- CI integración: build de imágenes, comprobación de IDs y revisiones, arranque del stack, suites SQL/worker/ClamAV y navegador; nuevo control de aislamiento anónimo, concurrencia HTTP, reflow y axe. Restore de objetos limpios en bucket nuevo, comparación de contenido, limpieza.
+- El entorno local carece de Docker, PostgreSQL y pnpm; npm ping devuelve EAI_AGAIN. No hay lockfile auténtico; CI conserva candidato generado para revisión. No se certifican build integral, ejecución de migraciones, E2E, accesibilidad, seguridad real, restauración ni RPO/RTO. No se añade P1 ni se habilita producción.
 
-## Preparado, no ejecutado
-`pnpm check:ci`, `pnpm audit --audit-level high`, `docker compose up -d --build --wait --wait-timeout 600`; `packages/database/tests/closure.sql` agregado al pipeline. Incluye escenario sintético de respuesta aprobada, rechazo de cierre sin aprobación, autoaprobación, última decisión negativa, epoch revocado, resolución tardía, estado terminal inmutable, rechazo con vínculo y mínimo privilegio. No se ejecutó SQL real, build integral, upgrade de S06, HTTP E2E, accesibilidad, concurrencia ni entrega de correo terminal. La verificación de firma, datos y roles sigue requiriendo integración. Mantener R04–R05 en In Progress y prohibir datos reales.
+## Ejecución local efectiva
+- Node 22.16.0: `node --test packages/config/tests/*.test.mjs packages/backend/tests/*.test.mjs`: **69/69 PASS, 0 fallos, 0 skips**. Evidencia compacta: `docs/evidence/sprint8-node-tests.tap`. Primera ejecución del arnés local: 65 aprobadas y 2 módulos fallaron al importar una transpilación CommonJS en ESM; se corrigió el arnés para emitir ES2022 y se repitió la suite completa.
+- TypeScript global 5.8.3: compilación estricta de config y siete módulos puros de backend; complaint-policy transpilado como ESM sin resolver el tipo Prisma. Transpilación sintáctica de 54 TS/TSX, 0 errores. No sustituye el typecheck con dependencias.
+- `python scripts/check_sources.py`: 100 operaciones, 1479 referencias, 44 tablas baseline, 48 modelos, 22 enums y 10 workspaces. Ocho migraciones históricas, AGENTS.md y OpenAPI idénticos al árbol base. 11 manifiestos v0.8.0; 12 filas S08 In Progress; sintaxis YAML y shell correcta. Matriz de política nueva: 2880 escenarios; evaluador de predicados, no PostgreSQL.
+- No se ejecutó SQL real, navegador, escaneo de imágenes/dependencias, restore ni UAT; scripts y CI listos para intentarlo en un runner. El gate P0 permanece cerrado y P1 bloqueado.

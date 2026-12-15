@@ -1,4 +1,4 @@
-name: Sprint 7 CI
+name: Sprint 8 P0 gate
 on:
   pull_request:
   push:
@@ -16,6 +16,12 @@ jobs:
       - uses: pnpm/action-setup@v4
       - name: Install dependencies
         run: if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install --no-frozen-lockfile; fi
+      - name: Preserve real dependency lock for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: pnpm-lock-candidate
+          path: pnpm-lock.yaml
+          if-no-files-found: error
       - name: Validate contract and compile
         run: pnpm check:ci
       - name: Dependency audit (high or critical)
@@ -24,6 +30,34 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  database:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [clean, upgrade]
+    env:
+      NEXO_P0_EPHEMERAL: 'yes'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - run: if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install --no-frozen-lockfile; fi
+      - name: Start PostgreSQL only
+        run: |
+          cp .env.example .env
+          sed -i "s/^RECEIPT_KEY=.*/RECEIPT_KEY=$(openssl rand -hex 32)/" .env
+          docker compose up -d --wait --wait-timeout 120 postgres
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Migrations, SQL invariants, concurrency and restore
+        run: bash scripts/p0-db-gate.sh ${{ matrix.mode }}
+      - name: Cleanup synthetic stack
+        if: always()
+        run: docker compose down -v
   integration:
     runs-on: ubuntu-latest
     steps:
@@ -34,6 +68,11 @@ jobs:
       - uses: pnpm/action-setup@v4
       - name: Install dependencies
         run: if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install --no-frozen-lockfile; fi
+      - name: Build source-pinned MinIO and client
+        run: |
+          cp .env.example .env
+          docker compose build --pull minio storage-init
+          docker image inspect nexo-minio:source-9e49d5e nexo-mc:source-7394ce0 --format '{{.Id}} {{index .Config.Labels "org.opencontainers.image.revision"}}'
       - name: Start isolated local stack
         run: cp .env.example .env && sed -i "s/^OIDC_SESSION_KEY=.*/OIDC_SESSION_KEY=$(openssl rand -hex 32)/" .env && sed -i "s/^RECEIPT_KEY=.*/RECEIPT_KEY=$(openssl rand -hex 32)/" .env && docker compose up -d --build --wait --wait-timeout 600
       - name: Database invariants and permissions
@@ -50,6 +89,8 @@ jobs:
         run: docker compose run --rm --no-deps -e CHECK_REAL_CLAMAV=1 worker node --test apps/worker/tests/clam.integration.test.mjs
       - name: Browser tests
         run: pnpm exec playwright install --with-deps chromium && pnpm test:e2e
+      - name: Restore synthetic clean objects into isolated bucket
+        run: docker compose run --rm --no-deps -e NEXO_P0_EPHEMERAL=yes --entrypoint /bin/sh storage-init /policies/restore-drill.sh
       - name: Logs on failure
         if: failure()
         run: docker compose logs --no-color --tail=100

@@ -1,0 +1,76 @@
+# Nexo Salud — Sprint 7 / Resolución y cierre
+
+**v0.7.0-local**. Base GitHub `main` en `03c419fde4d45d88eef8a1311006ad3da6c7b87d` (Sprint 6). Alcance R04–R05. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S07. Reglas permanentes en [AGENTS.md](AGENTS.md).
+
+## Iniciar (Docker Compose v2 + Internet)
+
+```bash
+git clone https://github.com/jorgesolis-dev/proyecto-autorizaciones.git
+cd proyecto-autorizaciones
+cp .env.example .env
+# Generar dos claves independientes, copiar a OIDC_SESSION_KEY y RECEIPT_KEY:
+openssl rand -hex 32
+openssl rand -hex 32
+docker compose up -d --build --wait --wait-timeout 600
+docker compose ps
+```
+
+Portal http://localhost:5173 · Backoffice http://localhost:5174 · Keycloak http://keycloak.localhost:8080 · Mailpit http://127.0.0.1:8025. PostgreSQL loopback 5432. API/worker/MinIO/ClamAV sin puertos al host. Mantener host/puertos previstos; cookies Secure en loopback dependen del navegador. No reducir flags, no exponer servicios; no versionar `.env`. Las firmas antivirus necesitan Internet en primera carga.
+
+Para actualizar desde S06 con volúmenes existentes, conservar claves y contraseñas locales vigentes; respaldar PostgreSQL y storage (solo sintético), actualizar `main` con `git pull --ff-only origin main`, ejecutar `docker compose up -d --build --wait --wait-timeout 600`. Comprobar que migrator y storage-init terminaron exitosamente; revisar historial y datos. No ejecutar `prisma db push`, ni modificar las migraciones publicadas. `docker compose down` conserva volúmenes, `down -v` los destruye: únicamente fixtures descartables.
+
+## Portal externo
+
+1. Registrar: email ficticio `demo@example.invalid`, OTP recibido en Mailpit. No existe código fijo. OTP válido 10 min, 5 intentos; reenvío 60 s, límite 10 solicitudes/contacto/día. Sesiones registro/seguimiento separadas de 30 min.
+2. Opcional: subir PDF/JPEG/PNG sintético (5 total, 10 MiB c/u), seleccionar tipo, esperar LIMPIO. Rechazados y errores no se asocian. No cargar datos reales.
+3. Completar reclamante, relación, paciente ficticio si corresponde, sede/servicio/categoría, fecha, descripción, riesgo actual y privacidad. Revisar y confirmar. El comprobante contiene número aleatorio de 16 caracteres, fecha, estado y aviso urgente sin PII. En envío incierto reintentar el mismo request y clave en la pantalla abierta; no se mantiene PII en localStorage. Si se recarga y pierde el comprobante, la sesión consumida impide otro alta; recuperación asistida posterior pendiente.
+4. Seguimiento: usar número y mismo correo, solicitar otro OTP (respetar 60 s), consultar estado y timeline. No retorna descripción, datos de paciente, notas internas ni riesgos. Si es un tercero sin representación vigente, solo estado y fecha pública. Los adjuntos sensibles y datos internos siguen ocultos incluso con OTP. Una respuesta institucional aprobada específicamente para el destinatario se muestra solo si fue publicada con autorización y la representación sigue vigente. Adjuntos autorizados y LIMPIO se sirven por API, sin URLs de storage. El portal muestra avisos genéricos y solo respuestas publicadas autorizadas (S06); la representación debe seguir vigente. El fixture histórico `DEMOAAAA234567AB` / `persona@example.invalid` continúa disponible en ambiente fresco.
+
+## Backoffice
+
+Se mantienen login OIDC, TOTP y sesiones de S02. Usuarios y contraseñas sintéticos documentados en `docs/README_SPRINT3.md`. Operador consulta casos normales de su sede, inicia revisión, clasifica y marca riesgos; las mutaciones solo en EN_REVISION y requieren versión esperada, CSRF e idempotencia. El historial conserva clasificaciones previas y retiros de riesgos. Reducir prioridad o sensibilidad exige supervisor; riesgo actual fuerza CRITICA y no puede retirarse en S04. El supervisor ficticio cuenta con Calidad y Clínica solo para sede DEMO; otros scopes requieren aprovisionamiento institucional. Marcar riesgo puede retirar el acceso al actor al siguiente GET. El administrador no tiene acceso implícito. Las listas filtran antes de paginar. La UI muestra las primeras 25 clasificaciones/riesgos; API soporta cursor.
+
+## Gestión operativa S05
+
+En el detalle, abrir Operaciones. El operador/supervisor deriva con área activa de la misma sede, motivo, plazo futuro y responsable opcional. El responsable de área acepta/rechaza; una cola sin responsable se asigna al aceptar. Un informe de investigación es interno; para devolver se requiere informe. La devolución vuelve a EN_REVISION. La reasignación finaliza la anterior, conserva historial e incrementa dos versiones. Los campos de área/usuario/adjunto en UI usan UUID (catálogos administrativos aún pendientes); consultar IDs sintéticos con psql local autorizado, no con cuentas de aplicación. Ninguna acción satisface automáticamente primera respuesta o resolución.
+
+Representación: supervisor con capacidad explícita y grants vigentes Calidad, Legal y Privacidad; evidencia RESTRINGIDA de representación limpia, vinculada y accesible al revisor. Decisión motivada, alcance limitado, caducidad y revocación. No habilita automáticamente datos clínicos ni el envío de respuestas: S06 exige autorización de destinatario y de la versión concreta. Adjuntos internos PDF/JPEG/PNG: cuarentena, escaneo asíncrono, descarga con autorización e integridad, concesión temporal/revocación de acceso restringido. No se permite publicación externa desde S05.
+
+SLA: worker cada 60 s, lotes de hasta 50 casos, bloqueo de agregado, alertas deduplicadas y registro de incumplimiento persistente, seguimiento crítico por ventana de 24 h y escalación si falta acuse. Acusar no satisface SLA ni cambia estado. Correos genéricos únicamente para supervisores sintéticos autorizados; sin cobertura operativa real. Consultar [runbook SLA](docs/runbooks/sla.md) y [seguridad S05](docs/security/sprint5.md).
+
+**Bloqueo conocido de imágenes:** GitHub Actions S04 falló al descargar `minio/mc` y S05 falló al descargar `minio/minio`. Antes de arrancar, verificar imágenes con `docker compose pull minio storage-init`; si no están disponibles, configurar `MINIO_SERVER_IMAGE` y `MINIO_CLIENT_IMAGE` en `.env` con imágenes compatibles, verificadas y aprobadas por el equipo (preferir digest). No se selecciona un mirror de terceros sin revisión. Mantener los volúmenes existentes y no reemplazar almacenamiento sin validar compatibilidad.
+
+## Comunicaciones y respuesta institucional S06
+
+En el detalle del reclamo, abrir Comunicaciones y respuestas. Las notas privadas guardan sensibilidad y scopes históricos; no se publican ni se copian automáticamente. Avisos operativos: seleccionar una de dos plantillas genéricas, no satisfacen SLA. Redactar texto plano para el destinatario autorizado, sin datos de terceros ni registros clínicos. Cada guardado crea una versión nueva con hash SHA-256 y nueva revisión material. En EN_GESTION, seleccionar la versión vigente y consultar checklist. Para casos críticos o sensibles y riesgos activos se exigen las especialidades correspondientes; el supervisor sintético solo tiene los grants sembrados. Autor y revisor deben ser distintos. La última decisión por scope es la válida; rechazo, cambio de revisión o modificación de permisos invalida la aprobación. La UI presenta decisiones históricas, no certifica grants vivos; la API y PostgreSQL vuelven a validarlos.
+
+Publicar exige EN_GESTION, la última versión vigente, destinatario verificado (paciente o representación vigente con RESPUESTA_CLINICA), hash íntegro y todas las aprobaciones exigibles. En una única transacción: marca de publicación, aviso público genérico, primera respuesta SLA, RESPONDIDO, auditoría, idempotencia y Outbox. Si el objetivo venció, se conserva/registra el incumplimiento. No cierra el caso ni satisface resolución. En un retorno anterior a EN_REVISION, se requiere nueva derivación aceptada para volver a EN_GESTION, y nueva versión tras cambios materiales. La proyección externa solo devuelve la versión con marca S06 y autorización vigente; no cambia reglas de descarga de adjuntos. Los correos se envían después, sin texto de respuesta, números de reclamo ni datos clínicos. Solo dominios sintéticos example.invalid.
+
+Política provisional: permitir mostrar la respuesta institucional aprobada de un caso sensible al destinatario autorizado, sin exponer ninguna otra información sensible. La aprobación del contenido para ese destinatario es responsabilidad humana; no es un DLP automático ni autoriza datos reales. Mantener revisión institucional pendiente. Ver [seguridad S06](docs/security/sprint6.md), [ADR](docs/adr/006-communications.md) y [runbook](docs/runbooks/communications.md).
+
+## Resolución y cierre S07
+
+En el detalle del reclamo abrir **Resolución y cierre**. Tras publicar una respuesta autorizada y alcanzar RESPONDIDO, seleccionar esa versión, completar tipo RESUELTO o NO_CORRESPONDE, causa, resolución y acciones. Cada nueva propuesta inmutable incrementa revisión material; no reescribe la respuesta publicada. Revisión especializada separada por scope y propuesta, con autor distinto, autorización vigente y última decisión APROBADA. La API revalida todo, incluyendo sede y versión esperada. Confirmar cierre explícitamente: resolución, asignación finalizada, objetivos SLA, estado CERRADO, auditoría, idempotencia y Outbox se registran en una transacción. Los correos de prueba son genéricos y asíncronos. No se acepta cierre excepcional, SIN_RESPUESTA, DERIVADO_LEGAL ni DUPLICADO como propuesta hasta política aprobada. Para casos simples no admitidos en EN_REVISION, usar rechazo motivado, opcionalmente enlazar UUID de reclamo visible, distinto, no rechazado ni duplicado, de la misma sede. No se rechazan casos sensibles, críticos o con riesgos activos. El reclamante ve NO_ADMITIDO o CERRADO, no causa interna ni vínculo duplicado. No reabrir ni alterar fechas terminales. Revocaciones de acceso y acuses pueden seguir incrementando versión sin cambiar hechos terminales.
+
+Resolución SLA: completar RESOLUCION al cerrar, conservar incumplimientos, cancelar seguimiento pendiente (no simular que se cumplió). Rechazo cancela obligaciones pendientes sin marcarlas cumplidas. Histórico persistido; visualización completa de objetivos cancelados y supervisión de alertas terminales son pendientes. Ver [ADR](docs/adr/007-closure.md) y [runbook](docs/runbooks/closure.md).
+
+## API, persistencia y seguridad
+
+59 operaciones del contrato tienen código (53 anteriores + 6 S07). Health fuera del contrato. El OpenAPI conserva las 100 operaciones; S06 agrega `PublicComplaint.notices` opcional y restringe el DTO de aviso a plantillas no sustantivas. El catálogo de permisos permanece idéntico. La migración aditiva `202612150005_intake` agrega `complaint_status_history`, `complaint_risks.clear_reason` y triggers de historia/adjuntos. S05 agrega `202612150006_operations`: historial de representación, revocación de grants y funciones de SLA/alertas. S06 agrega `202612150007_communications`: snapshots de sensibilidad y scopes, epoch de autorización y marca de publicación; triggers y funciones de finalización SLA y notificación. S07 agrega `202612150008_closure`: snapshots de cierre, guards de aprobación/resolución, finalización de SLA y Outbox terminal. Las siete migraciones anteriores son inmutables. 48 modelos Prisma, 22 enums. El alta consume una sola sesión dentro de la transacción con clasificación, objetivos SLA, auditoría e idempotencia; agrega evento outbox `complaint.received` (handler de registro, no envío de email) y alerta persistente cuando corresponde. S05 incorpora recálculo conservador, detección periódica y alertas persistentes; la cobertura humana institucional sigue pendiente. No promete atención inmediata.
+
+Los adjuntos limpios se copian desde `preflight/` a `case/<id>/<attachmentId>` con verificación de integridad. La transacción PostgreSQL solo vincula objetos copiados; no existe transacción distribuida. Los temporales conservan lifecycle previo. Objetos permanentes huérfanos ante rollback requieren reconciliación administrada, no borrado automático. Ver [seguridad S04](docs/security/sprint4.md), [runbook de storage](docs/runbooks/intake-storage.md) y [ADR](docs/adr/004-intake.md).
+
+## Pruebas
+
+```bash
+corepack enable
+pnpm install --no-frozen-lockfile
+pnpm check:static
+pnpm check:ci
+pnpm audit --audit-level high
+pnpm exec playwright install chromium
+pnpm test:e2e # Compose y realm frescos
+docker compose run --rm --no-deps migrate bash -c 'psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/intake.sql -f packages/database/tests/operations.sql -f packages/database/tests/communications.sql -f packages/database/tests/closure.sql'
+```
+
+No existe lockfile auténtico: generar en entorno con registro npm y revisar. Validaciones efectivas y pendientes: [docs/VALIDACION.md](docs/VALIDACION.md), [evidencia TAP](docs/evidence/sprint7-node-tests.tap). [Backlog actualizado](docs/backlog/estado-sprint7.md). No marcar Done ni operar en producción hasta superar gates y aprobar las políticas institucionales. Próximo S08: gate P0, resolver bloqueos de CI, integración y seguridad antes de incorporar P1.
