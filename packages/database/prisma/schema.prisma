@@ -421,6 +421,7 @@ model Complaint {
   relatedAlert1 Alert[] @relation("Alert_1")
   relatedIdempotencyKey1 IdempotencyKey[] @relation("IdempotencyKey_1")
   consumedRegistration Session? @relation("ConsumedRegistration")
+  statusHistory ComplaintStatusHistory[]
   @@map("complaints")
 }
 
@@ -529,6 +530,7 @@ model ComplaintRisk {
   reason String
   clearedAt DateTime? @db.Timestamptz(6) @map("cleared_at")
   clearedById String? @db.Uuid @map("cleared_by_id")
+  clearReason String? @map("clear_reason")
   createdAt DateTime @db.Timestamptz(6) @map("created_at") @default(now())
   @@index([complaintId, flag], map: "complaint_risks_ix_1")
   @@index([markedById], map: "complaint_risks_ix_2")
@@ -1061,4 +1063,15 @@ model OtpRequest {
   @@index([scopeHash,createdAt],map: "otp_requests_scope_time")
   @@index([createdAt],map: "otp_requests_time")
   @@map("otp_requests")
+}
+
+model ComplaintStatusHistory {
+  id String @db.Uuid @id @default(dbgenerated("gen_random_uuid()"))
+  complaintId String @db.Uuid @map("complaint_id")
+  version Int
+  status ComplaintStatus
+  occurredAt DateTime @db.Timestamptz(6) @map("occurred_at")
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "complaint_status_history_complaint_id_fkey")
+  @@unique([complaintId, version], map: "complaint_status_history_uq")
+  @@map("complaint_status_history")
 }

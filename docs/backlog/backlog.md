@@ -233,7 +233,7 @@ Reclamante: adjuntar archivos sin exponer contenido inseguro.
 **Operaciones API:** createRegistrationUpload, getRegistrationUpload
 
 ## S04 — Recepción II
-Alta, seguimiento y clasificación
+Alta, seguimiento y clasificación. **v0.4.0: código incorporado; gates de integración y aprobación pendientes.** Ver `estado-sprint4.md`.
 
 ### P04 · Alta de reclamo y comprobante (P0)
 Paciente/familiar: registrar un caso, obtener número y confirmación.

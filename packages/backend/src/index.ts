@@ -26,3 +26,5 @@ export * from './complaint-policy.js';
 export * from './receipt-core.js';
 export * from './receipt-storage.js';
 export * from './clam.js';
+
+export * from './intake-core.js';

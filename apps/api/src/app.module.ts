@@ -1,3 +1,5 @@
+import {ClassificationController} from './classification.js';
+import {IntakeController} from './intake.js';
 import {ExternalController,ExternalService} from './external.js';
 import {ComplaintsController} from './complaints.js';
 import { IdentityController, IdentityService } from './identity.js';
@@ -14,5 +16,5 @@ class PublicController {
   constructor(private readonly catalogs:CatalogService){}
   @Get('catalogs') async list(){try{return await this.catalogs.list();}catch{throw new ServiceUnavailableException();}}
 }
-@Module({controllers:[HealthController,PublicController,IdentityController,ExternalController,ComplaintsController],providers:[DatabaseService,CatalogService,IdentityService,ExternalService]})
+@Module({controllers:[HealthController,PublicController,IdentityController,ExternalController,ComplaintsController,IntakeController,ClassificationController],providers:[DatabaseService,CatalogService,IdentityService,ExternalService]})
 export class AppModule {}

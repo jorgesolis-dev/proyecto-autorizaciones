@@ -16,3 +16,6 @@ INSERT INTO users(issuer,subject,display_name,email,active) VALUES ('http://keyc
 INSERT INTO user_roles(user_id,role_id) SELECT u.id,r.id FROM users u JOIN roles r ON r.code='AUDITOR' WHERE u.issuer='http://keycloak.localhost:8080/realms/nexo' AND u.subject='00000000-0000-4000-8000-000000000005' ON CONFLICT(user_id,role_id) DO NOTHING;
 INSERT INTO user_site_scopes(user_id,site_id) SELECT u.id,s.id FROM users u CROSS JOIN sites s WHERE u.issuer='http://keycloak.localhost:8080/realms/nexo' AND u.subject='00000000-0000-4000-8000-000000000005' AND s.code='DEMO' ON CONFLICT(user_id,site_id) DO NOTHING;
 COMMIT;
+-- S04 local synthetic reviewer only; no institutional entitlement inferred.
+INSERT INTO role_permissions(role_id,permission_id) SELECT r.id,p.id FROM roles r CROSS JOIN permissions p WHERE r.code='SUPERVISOR_CALIDAD' AND p.code='risk.clear' ON CONFLICT(role_id,permission_id) DO NOTHING;
+INSERT INTO reviewer_grants(user_id,site_id,scope) SELECT u.id,s.id,'CLINICA' FROM users u CROSS JOIN sites s WHERE u.issuer='http://keycloak.localhost:8080/realms/nexo' AND u.subject='00000000-0000-4000-8000-000000000003' AND s.code='DEMO' ON CONFLICT(user_id,site_id,scope) DO NOTHING;

@@ -1,45 +1,42 @@
-# Nexo Salud — Sprint 3 / Recepción I
+# Nexo Salud — Sprint 4 / Recepción II
 
-**v0.3.0-local** · Base exacta v0.2.0. Código de P01, P02, A05, P03. No es un MVP terminado: los gates de instalación y ejecución integrada de S01–S03 siguen pendientes. Exclusivamente datos sintéticos.
+**v0.4.0-local**. Base GitHub `main` en `4ae3c123ed8606fd7ccdaf4c5a9fa56f604ae63d` (Sprint 3 + AGENTS.md). Alcance P04, P05, G01. **Exclusivamente datos sintéticos en local/test.** No es un MVP terminado; siguen pendientes los gates de integración S01–S04. Reglas permanentes en [AGENTS.md](AGENTS.md).
 
 ## Iniciar (Docker Compose v2 + Internet)
 
 ```bash
+git clone https://github.com/jorgesolis-dev/proyecto-autorizaciones.git
+cd proyecto-autorizaciones
 cp .env.example .env
-# Editar .env: generar dos claves independientes y pegar cada resultado
-openssl rand -hex 32 # OIDC_SESSION_KEY
-openssl rand -hex 32 # RECEIPT_KEY
-# Usar PORTAL_PORT=5173, puertos y hosts locales predeterminados.
+# Generar dos claves independientes, copiar a OIDC_SESSION_KEY y RECEIPT_KEY:
+openssl rand -hex 32
+openssl rand -hex 32
 docker compose up -d --build --wait --wait-timeout 600
 docker compose ps
 ```
 
-- Portal: http://localhost:5173; backoffice: http://localhost:5174.
-- Mailpit: http://127.0.0.1:8025; Keycloak: http://keycloak.localhost:8080.
-- PostgreSQL: 127.0.0.1:5432; API, worker, MinIO y ClamAV no publican puertos al host. El Compose mantiene los volúmenes previos y agrega storage y firmas antivirus. Las firmas necesitan Internet en la primera carga.
-- Las cookies Secure de localhost dependen del soporte del navegador; no relajar flags. Si el host `keycloak.localhost` no resuelve a loopback, corregir la resolución local. Claves y contraseñas de `.env` son locales; no versionar el archivo. No utilizar credenciales de fixture en producción.
-- `docker compose down` conserva volúmenes. `docker compose down -v` elimina datos, storage e identidades de demo: solo ambiente descartable.
+Portal http://localhost:5173 · Backoffice http://localhost:5174 · Keycloak http://keycloak.localhost:8080 · Mailpit http://127.0.0.1:8025. PostgreSQL loopback 5432. API/worker/MinIO/ClamAV sin puertos al host. Mantener host/puertos previstos; cookies Secure en loopback dependen del navegador. No reducir flags, no exponer servicios; no versionar `.env`. Las firmas antivirus necesitan Internet en primera carga.
 
-## Flujo externo (sin alta definitiva)
+Para actualizar desde S03 con volúmenes existentes, conservar claves y contraseñas locales vigentes; respaldar PostgreSQL y storage (solo sintético), actualizar `main` con `git pull --ff-only origin main`, ejecutar `docker compose up -d --build --wait --wait-timeout 600`. Comprobar que migrator y minio-init terminaron exitosamente; revisar historial y datos. No ejecutar `prisma db push`, ni modificar las migraciones publicadas. `docker compose down` conserva volúmenes, `down -v` los destruye: únicamente fixtures descartables.
 
-1. Abrir Registrar; usar un correo ficticio `demo@example.invalid`. Solicitar OTP y leer el mensaje en Mailpit. Introducir sus seis dígitos; no hay OTP fijo.
-2. Sesión registro de 30 min, OTP 10 min, 5 intentos, reenvío 60 s y 10 solicitudes por correo/24 h (valores de referencia). Respuestas de solicitud son genéricas para casos conocidos/desconocidos y throttled. Se bloquean direcciones que no sean `example.invalid`.
-3. Cargar un PDF, PNG o JPEG sintético. Hasta 5 archivos de 10 MiB; el cliente presenta estado `CUARENTENA`, luego `LIMPIO`, `RECHAZADO` o `ERROR`. No hay endpoint de descarga habilitado. No subir datos reales. La verificación de formato es superficial (firma y límites) más antivirus; no equivale a sanitización profunda.
-4. Para seguimiento, usar número `DEMOAAAA234567AB`, correo `persona@example.invalid`. Se verifica un OTP nuevo y muestra el número asociado a la sesión. El estado público detallado, respuestas, alta definitiva y asociación de archivos llegan en S04.
+## Portal externo
+
+1. Registrar: email ficticio `demo@example.invalid`, OTP recibido en Mailpit. No existe código fijo. OTP válido 10 min, 5 intentos; reenvío 60 s, límite 10 solicitudes/contacto/día. Sesiones registro/seguimiento separadas de 30 min.
+2. Opcional: subir PDF/JPEG/PNG sintético (5 total, 10 MiB c/u), seleccionar tipo, esperar LIMPIO. Rechazados y errores no se asocian. No cargar datos reales.
+3. Completar reclamante, relación, paciente ficticio si corresponde, sede/servicio/categoría, fecha, descripción, riesgo actual y privacidad. Revisar y confirmar. El comprobante contiene número aleatorio de 16 caracteres, fecha, estado y aviso urgente sin PII. En envío incierto reintentar el mismo request y clave en la pantalla abierta; no se mantiene PII en localStorage. Si se recarga y pierde el comprobante, la sesión consumida impide otro alta; recuperación asistida posterior pendiente.
+4. Seguimiento: usar número y mismo correo, solicitar otro OTP (respetar 60 s), consultar estado y timeline. No retorna descripción, datos de paciente, notas internas ni riesgos. Si es un tercero sin representación vigente, solo estado y fecha pública. Los casos sensibles se ocultan de forma conservadora incluso con OTP. Adjuntos autorizados y LIMPIO se sirven por API, sin URLs de storage. El envío de respuestas institucionales llega en S06. El fixture histórico `DEMOAAAA234567AB` / `persona@example.invalid` continúa disponible en ambiente fresco.
 
 ## Backoffice
 
-Login institucional en `localhost:5174` con Keycloak y TOTP como S02. Usuarios sintéticos `operador`, `area`, `supervisor`, `admin-nexo`, `auditor`, contraseña de fixture `LocalDemo-Only-2026!` (realm local). Enrolar TOTP de prueba en el primer ingreso. No hay bypass de MFA. Con `operador` abrir Bandeja, ver caso normal `DEMOAAAA234567AB`, entrar al detalle e iniciar revisión (NUEVO → EN_REVISION). El caso sensible `DEMOBBBB234567AB` queda fuera de su alcance; supervisor con grant CALIDAD lo puede ver. `DEMOCCCC234567AB` pertenece a otra sede, sin scope concedido. El admin no tiene acceso implícito. El responsable de área no tiene casos asignados en este fixture. Auditores reciben proyección minimizada y no pueden revisar. La bandeja filtra por número, estado, prioridad, sede y SLA desde la UI; API incluye categoría, área, responsable, mine y rango de fechas. El cursor se firma con actor, permisos y filtros. Los SLA seed son fechas ficticias de prueba, no cálculo laboral real. No se cambia la descripción original ni se cumple primera respuesta al revisar.
+Se mantienen login OIDC, TOTP y sesiones de S02. Usuarios y contraseñas sintéticos documentados en `docs/README_SPRINT3.md`. Operador consulta casos normales de su sede, inicia revisión, clasifica y marca riesgos; las mutaciones solo en EN_REVISION y requieren versión esperada, CSRF e idempotencia. El historial conserva clasificaciones previas y retiros de riesgos. Reducir prioridad o sensibilidad exige supervisor; riesgo actual fuerza CRITICA y no puede retirarse en S04. El supervisor ficticio cuenta con Calidad y Clínica solo para sede DEMO; otros scopes requieren aprovisionamiento institucional. Marcar riesgo puede retirar el acceso al actor al siguiente GET. El administrador no tiene acceso implícito. Las listas filtran antes de paginar. La UI muestra las primeras 25 clasificaciones/riesgos; API soporta cursor.
 
-## API y persistencia
+## API, persistencia y seguridad
 
-18 operaciones del contrato original tienen código: 5 acumuladas S02 + 13 S03 (8 OTP/sesión, 2 uploads, 3 reclamos); health fuera de contrato. OpenAPI y catálogo de permisos originales byte por byte; restantes 82 operaciones no implementadas. Migración `202612140004_receipt` agrega `delivery_cipher` y `otp_requests`; las tres anteriores permanecen intactas. 46 modelos, 22 enums. Se conserva `docs/api` como contrato objetivo, no como prueba de ejecución.
+26 operaciones del contrato tienen código (18 anteriores + 8 S04). Health fuera del contrato. El OpenAPI y catálogo de permisos se preservan byte a byte: las 100 operaciones siguen siendo el contrato objetivo. La migración aditiva `202612150005_intake` agrega `complaint_status_history`, `complaint_risks.clear_reason` y triggers de historia/adjuntos. Las cuatro anteriores son inmutables. 47 modelos Prisma, 22 enums. El alta consume una sola sesión dentro de la transacción con clasificación, objetivos SLA, auditoría e idempotencia; agrega evento outbox `complaint.received` (handler de registro, no envío de email) y alerta persistente cuando corresponde. Recalcular todos los objetivos, alertas periódicas y cobertura humana llega en G06; escalamiento crítico adelanta el objetivo inicial y crea seguimiento sin eliminar historial. No promete atención inmediata.
 
-OTP HMAC por desafío, entrega AES-GCM con clave derivada y envelope cifrado separado del outbox; worker elimina envelope al entregar/consumir/expirar. Sesiones opacas, CSRF ligado a cookie y comprobación de contacto para seguimiento. MinIO buckets privados con usuarios API/worker separados, prefijo `preflight/` de caducidad 1 día en cuarentena y 2 días en limpio. Scanner comprueba SHA-256/tamaño/tipo y solo promueve bytes efectivamente escaneados. Ante caída se reintenta y termina en ERROR; no se entrega descarga ni URLs públicas. S04 debe implementar promoción permanente antes de asociar evidencia y conciliación DB/storage. La operación storage/DB no es una transacción distribuida: lifecycle limpia los objetos huérfanos de esta fase. Las decisiones de retención productiva siguen pendientes.
+Los adjuntos limpios se copian desde `preflight/` a `case/<id>/<attachmentId>` con verificación de integridad. La transacción PostgreSQL solo vincula objetos copiados; no existe transacción distribuida. Los temporales conservan lifecycle previo. Objetos permanentes huérfanos ante rollback requieren reconciliación administrada, no borrado automático. Ver [seguridad S04](docs/security/sprint4.md), [runbook de storage](docs/runbooks/intake-storage.md) y [ADR](docs/adr/004-intake.md).
 
-## Comprobaciones
-
-Node 22.16.0 / pnpm 10.18.3. No hay lockfile auténtico: en máquina con registro accesible, generar, auditar y versionar. No usar `prisma db push`.
+## Pruebas
 
 ```bash
 corepack enable
@@ -48,9 +45,8 @@ pnpm check:static
 pnpm check:ci
 pnpm audit --audit-level high
 pnpm exec playwright install chromium
-pnpm test:e2e # sobre Compose, realm/BD nuevos
-# Antivirus real (fixture EICAR benigno):
-docker compose run --rm --no-deps -e CHECK_REAL_CLAMAV=1 worker node --test apps/worker/tests/clam.integration.test.mjs
+pnpm test:e2e # Compose y realm frescos
+docker compose run --rm --no-deps migrate bash -c 'psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f packages/database/tests/intake.sql'
 ```
 
-CI conserva pruebas SQL y worker de S02, añade pruebas de OTP, uploads, aislamiento, revisión y antivirus. Ver `docs/VALIDACION.md`, `docs/evidence/`, `docs/security/sprint3.md`, `docs/backlog/estado-sprint3.md`. Gates pendientes: dependencias, tipos completos, generación Prisma, migraciones PostgreSQL reales, Keycloak/TOTP, S3/ClamAV/Mailpit reales, E2E, auditoría y escaneo de contenedores. Prohibido desplegar con datos sanitarios reales.
+No existe lockfile auténtico: generar en entorno con registro npm y revisar. Validaciones efectivas y pendientes: [docs/VALIDACION.md](docs/VALIDACION.md), [evidencia TAP](docs/evidence/sprint4-node-tests.tap). [Backlog actualizado](docs/backlog/estado-sprint4.md). No marcar Done ni operar en producción hasta superar gates y aprobar las políticas institucionales. Próximo S05: derivaciones, informes, representación decisoria, SLA periódico y adjuntos internos.

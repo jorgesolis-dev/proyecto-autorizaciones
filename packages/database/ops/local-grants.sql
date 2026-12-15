@@ -25,3 +25,14 @@ GRANT SELECT ON verification_challenges,attachments TO nexo_worker;
 GRANT UPDATE (delivery_cipher) ON verification_challenges TO nexo_worker;
 GRANT UPDATE (scan_status,scanned_at) ON attachments TO nexo_worker;
 GRANT SELECT,DELETE ON otp_requests TO nexo_worker;
+-- Sprint 4: transactionally create aggregates; no mutation of original event or claimant.
+GRANT INSERT ON complaints,claimants,affected_patients,complaint_events,representation_grants,classifications,complaint_risks,sla_objectives,sla_events,alerts TO nexo_api;
+GRANT SELECT ON representation_grants,sla_policies,business_calendars,calendar_windows,calendar_holidays,response_versions TO nexo_api;
+GRANT UPDATE (consumed_complaint_id,consumed_at) ON sessions TO nexo_api;
+GRANT UPDATE (complaint_id,storage_key,representation_grant_id,visibility) ON attachments TO nexo_api;
+GRANT UPDATE (review_revision) ON complaints TO nexo_api;
+GRANT UPDATE (ended_at) ON classifications TO nexo_api;
+GRANT UPDATE (cleared_at,cleared_by_id) ON complaint_risks TO nexo_api;
+GRANT SELECT,INSERT ON complaint_status_history TO nexo_api;
+GRANT UPDATE (clear_reason) ON complaint_risks TO nexo_api;
+GRANT UPDATE (superseded_at) ON sla_objectives TO nexo_api;

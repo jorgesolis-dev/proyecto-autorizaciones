@@ -8,6 +8,7 @@ const demoRecipient=/^[a-z0-9._-]{1,64}@example\.invalid$/i;
 // Only registered handlers; unknown jobs fail visibly. No OTP/plain clinical data supported yet.
 export async function deliver(job:Job):Promise<'DONE'|'MAIL'|'INVALID'>{
  const p=job.payload;if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==1)return 'INVALID';
+ if(job.kind==='complaint.received'&&'complaintId' in p&&typeof p.complaintId==='string'&&UUID.test(p.complaintId))return 'DONE';
  if(job.kind==='identity.session.created'&&'sessionId' in p&&typeof p.sessionId==='string'&&UUID.test(p.sessionId))return 'DONE';
  if(job.kind==='notification.generic'&&'recipient' in p&&typeof p.recipient==='string'&&demoRecipient.test(p.recipient)){
   const result=await smtp.sendMail({from:'notificaciones@example.invalid',to:p.recipient,subject:'Aviso institucional de prueba',text:'Hay una actualización disponible. Ingresá al portal institucional por tu cuenta. Mensaje sintético de prueba.',messageId:`<nexo-${job.id}@example.invalid>`});
